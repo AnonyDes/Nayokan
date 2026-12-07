@@ -114,7 +114,7 @@ export default async function PropertyDetail({ params }: { params: Promise<{ slu
             label: p.name,
             href: `/hospitality/properties/${p.slug}`,
           })),
-          { meta: "All properties", label: "Hospitality overview", href: "/hospitality" },
+          { meta: "All properties", label: "Hospitality overview", href: "/hospitality#properties" },
         ]}
       />
     </>

@@ -8,6 +8,7 @@ import {
   submitVcPartnerEnquiry,
 } from "@/platform/forms/actions";
 import { Field } from "@/ui/components/form-field";
+import { FormAttribution, HEARD_ABOUT_LABEL, HeardAboutSelect } from "@/ui/components/form-attribution";
 import { trackEvent } from "@/platform/analytics";
 
 const IDLE: FormState = { status: "idle" };
@@ -36,7 +37,16 @@ function SubmitButton({
 // General enquiry (contact.html)
 // ---------------------------------------------------------------------------
 
-export function EnquiryForm() {
+export const PRODUCT_ENQUIRY = "Product order or enquiry";
+
+export function EnquiryForm({
+  defaultEnquiryType = "",
+  messagePlaceholder = "Tell us briefly what you're getting in touch about.",
+}: {
+  /** Preselects the enquiry type (product pages). */
+  defaultEnquiryType?: string;
+  messagePlaceholder?: string;
+} = {}) {
   const [state, action, pending] = useActionState(submitEnquiry, IDLE);
   const tracked = useRef(false);
 
@@ -49,6 +59,7 @@ export function EnquiryForm() {
 
   return (
     <form className="contact-form" action={action}>
+      <FormAttribution />
       <Field label="Name" htmlFor="cn" required error={fieldErr(state, "name")}>
         <input id="cn" name="name" type="text" placeholder="Your name" autoComplete="name" />
       </Field>
@@ -59,7 +70,7 @@ export function EnquiryForm() {
         <input id="ce" name="email" type="email" placeholder="you@email.com" autoComplete="email" />
       </Field>
       <Field label="Enquiry type" htmlFor="ct" required error={fieldErr(state, "enquiryType")}>
-        <select id="ct" name="enquiryType" defaultValue="">
+        <select id="ct" name="enquiryType" defaultValue={defaultEnquiryType}>
           <option value="" disabled>
             Select the closest match
           </option>
@@ -68,11 +79,15 @@ export function EnquiryForm() {
           <option>Investor / IR</option>
           <option>Media / press</option>
           <option>Hospitality booking enquiry</option>
+          <option>{PRODUCT_ENQUIRY}</option>
           <option>Other</option>
         </select>
       </Field>
       <Field label="Message" htmlFor="cm" required error={fieldErr(state, "message")}>
-        <textarea id="cm" name="message" placeholder="Tell us briefly what you're getting in touch about." />
+        <textarea id="cm" name="message" placeholder={messagePlaceholder} />
+      </Field>
+      <Field label={HEARD_ABOUT_LABEL} htmlFor="ch" optional>
+        <HeardAboutSelect id="ch" />
       </Field>
       <SubmitButton pending={pending} label="Send enquiry" />
       <p style={{ marginTop: 16, fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--muted)", letterSpacing: "0.02em" }}>
@@ -105,7 +120,7 @@ const VC_CATEGORIES = [
   "Institutional investor",
   "Development partner",
   "Corporate partner",
-  "University",
+  "Higher institute",
   "Entrepreneur",
   "Other",
 ];
@@ -124,6 +139,7 @@ export function VcPartnerForm() {
 
   return (
     <form className="form-block" style={{ border: "none", padding: 0 }} action={action}>
+      <FormAttribution />
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <span className="meta">Partnership category</span>
         <div className="filter-bar" style={{ padding: "8px 0 16px", marginBottom: 16 }}>
@@ -165,6 +181,9 @@ export function VcPartnerForm() {
             placeholder="A short written brief on your interest, mandate and any relevant constraints."
           />
         </Field>
+        <Field label={HEARD_ABOUT_LABEL} htmlFor="vp-heard" optional className="full">
+          <HeardAboutSelect id="vp-heard" />
+        </Field>
       </div>
 
       <div className={`check-row${fieldErr(state, "consent") ? " err" : ""}`} style={{ marginTop: 24 }}>
@@ -196,7 +215,7 @@ export function VcPartnerForm() {
 }
 
 // ---------------------------------------------------------------------------
-// Hospitality booking enquiry (hospitality.html #booking)
+// Hospitality booking enquiry (hospitality.html #booking; /hospitality#enquire)
 // ---------------------------------------------------------------------------
 
 export function BookingForm({ compact = false }: { compact?: boolean }) {
@@ -212,6 +231,7 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form className="hosp-booking-card" action={action}>
+      <FormAttribution />
       <div className="booking-row">
         <Field label="Property" htmlFor="bk-property" error={fieldErr(state, "property")}>
           <select name="property" id="bk-property">
@@ -241,9 +261,14 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
           <input name="purpose" id="bk-purpose" type="text" placeholder="Institutional visit, research, family, ..." />
         </Field>
       </div>
-      <div className="booking-row" style={{ gridTemplateColumns: "1fr", borderBottom: "none" }}>
+      <div className="booking-row" style={{ gridTemplateColumns: "1fr" }}>
         <Field label="Contact email" htmlFor="bk-email" required error={fieldErr(state, "email")}>
           <input name="email" id="bk-email" type="email" placeholder="you@email.com" autoComplete="email" />
+        </Field>
+      </div>
+      <div className="booking-row" style={{ gridTemplateColumns: "1fr", borderBottom: "none" }}>
+        <Field label={`${HEARD_ABOUT_LABEL} (optional)`} htmlFor="bk-heard">
+          <HeardAboutSelect id="bk-heard" />
         </Field>
       </div>
       {!compact && (

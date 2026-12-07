@@ -1,5 +1,5 @@
 /* ================================================================
-   CORPORATE SPINE — About, What We Do, Impact, Contact, Insights, Article
+   CORPORATE SPINE — About, What We Do, Contact, Apply, News, Article
    Editorial pacing, restrained, institutional
    ================================================================ */
 
@@ -489,7 +489,7 @@
 .division-cell:hover .arrow { transform: translateX(4px); }
 @media (max-width: 900px) { .division-map { grid-template-columns: 1fr 1fr; } }
 
-/* Insights / articles */
+/* News / articles */
 .article-list {
   padding: clamp(64px, 8vw, 128px) 0;
 }
@@ -822,6 +822,14 @@
   margin-top: auto;
 }
 .route-card:hover .route-email { color: var(--green-glow); border-top-color: var(--line-invert); }
+/* Structure proposal: six contact routes (3 × 2) and the two-card Apply chooser. */
+.routes-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.routes-grid--2 { grid-template-columns: repeat(2, 1fr); }
+.route-card .route-card-title {
+  font-family: var(--font-heading);
+  font-weight: 700; font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
 @media (max-width: 900px) { .routes-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 500px) { .routes-grid { grid-template-columns: 1fr; } }
 
@@ -1134,4 +1142,10 @@
   border: 1px solid rgba(25, 230, 57, 0.2);
   padding: 3px 7px;
   border-radius: 2px;
+}
+
+/* Structure proposal: merged pages are reached through in-page anchors
+   (next.config.ts redirects). Keep each target clear of the fixed header. */
+#impact, #approach, #process, #portfolio, #investors, #properties, #enquire, #form, #services, #how-it-works {
+  scroll-margin-top: 72px;
 }

@@ -87,14 +87,14 @@ export function routeRequest(input: {
     const CORPORATE_EXCLUSIVE = [
       "/",
       "/what-we-do",
-      "/about",
       "/impact",
       "/insights",
       "/venture-capital",
       "/hospitality",
-      "/contact",
+      "/products",
       "/partners",
       "/application",
+      "/news",
     ];
     const STARTUP_EXCLUSIVE = [
       "/commercialization",
@@ -103,9 +103,11 @@ export function routeRequest(input: {
       "/portfolio",
       "/university-partnerships",
       "/programme",
+      "/how-to-apply",
     ];
     const VTI_EXCLUSIVE = [
       "/clusters",
+      "/how-to-join",
     ];
 
     const matchesPrefix = (list: string[]) =>

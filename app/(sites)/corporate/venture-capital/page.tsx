@@ -7,14 +7,20 @@ import { SectionHeader } from "@/ui/components/section-header";
 import { onlyConfirmed } from "@/platform/content/governance";
 import { MediaSlot } from "@/ui/components/media-slot";
 import { RelatedStrip } from "@/ui/components/strips";
-import { VcEnquiryForm } from "@/sites/corporate/components/vc";
+import { PublishingNote } from "@/ui/components/publishing-note";
+import { VcPartnerForm } from "@/sites/corporate/components/forms";
 
 export const metadata: Metadata = {
   title: "Venture Capital",
   description:
-    "Nayokan Venture Capital — capital pathways, investment readiness and venture growth for enterprises with productive potential in Cameroon.",
+    "Nayokan Venture Capital: what we invest in, how the process works, the ventures we back, and how founders, investors and partners can get in touch.",
   alternates: canonical("/venture-capital"),
 };
+
+// One page for founders and investors (structure proposal,
+// docs/architecture/ia-proposal.md). It merges the former /approach,
+// /pipeline, /portfolio and /partner pages; next.config.ts redirects those
+// URLs to the anchors below (#approach, #process, #portfolio, #investors).
 
 const PILLARS = [
   {
@@ -37,13 +43,19 @@ const PILLARS = [
   },
 ];
 
-// How capital moves through the Nayokan system. Structure, not fund terms:
-// ticket sizes, fund size and portfolio counts are published only once final.
-const PATHWAY = [
-  { num: "01", label: "Sourcing", desc: "VTI clusters, Startup Centre ventures and selected partners" },
-  { num: "02", label: "Readiness", desc: "Investment readiness with Nayokan mentors" },
-  { num: "03", label: "Instruments", desc: "Revenue-based · Convertible · Equity" },
-  { num: "04", label: "Support", desc: "Training, market access and productive assets" },
+const SECTORS = [
+  "Agri-food & post-harvest",
+  "Digital services & fintech",
+  "Manufacturing & industrial",
+  "Health & wellness",
+  "Renewable energy",
+  "Productive hospitality",
+];
+
+const FOCUS: [string, string][] = [
+  ["Stage focus", "Seed · Growth"],
+  ["Instrument", "Flexible"],
+  ["Geography", "Cameroon · CEMAC"],
 ];
 
 // The review path every venture follows. Process only; no named ventures.
@@ -55,6 +67,17 @@ const REVIEW = [
   { num: "05", title: "Portfolio support", desc: "Continued access to training, mentorship, markets and hospitality assets across the ecosystem." },
 ];
 
+// What the public portfolio discloses, and when. Governance, not figures.
+const DISCLOSURE = [
+  ["Venture names", "With each venture's consent"],
+  ["Stage and sector", "Once a venture is named"],
+  ["Ticket sizes", "At close, with investor and venture consent"],
+  ["Pipeline figures", "Once verified"],
+];
+
+const MONO = { fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: "var(--green-deep)", letterSpacing: "0.14em" } as const;
+const H4 = { fontFamily: "var(--font-heading)", fontWeight: 700, letterSpacing: "-0.02em" } as const;
+
 export default async function VentureCapital() {
   const repo = await getContentRepository();
   // Only ventures that have consented to being named are ever listed.
@@ -65,7 +88,7 @@ export default async function VentureCapital() {
       <WorldHero
         crumbs={[
           { label: "Nayokan", href: "/" },
-          { label: "Four worlds", href: "/#worlds" },
+          { label: "Services", href: "/what-we-do" },
           { label: "Venture Capital" },
         ]}
         title={
@@ -79,10 +102,10 @@ export default async function VentureCapital() {
         actions={
           <>
             <a href="#approach" className="btn btn-ghost">
-              Investment approach <span className="arrow">→</span>
+              What we invest in <span className="arrow">→</span>
             </a>
-            <a href="#enquiry" className="btn btn-accent">
-              Partnership enquiry
+            <a href="#investors" className="btn btn-accent">
+              Get in touch
             </a>
           </>
         }
@@ -95,45 +118,19 @@ export default async function VentureCapital() {
 
       <WorldLocator on={[5, 6]} />
 
-      {/* CAPITAL PATHWAY */}
-      <section className="vc-pathway-section">
+      {/* WHAT WE INVEST IN */}
+      <section className="vc-approach" id="approach" aria-labelledby="vc-approach-title">
         <div className="wrap">
           <SectionHeader
-            num="§ 01 — Capital Pathway"
+            num="§ 01 — What we invest in"
             title={
-              <>
-                How capital moves
+              <span id="vc-approach-title">
+                What we
                 <br />
-                through the system.
-              </>
-            }
-            lead="Structured stages from sourcing to portfolio support. Ticket sizes and terms are aligned with productive-sector growth cycles."
-          />
-          <ol className="vc-pathway-grid">
-            {PATHWAY.map((step) => (
-              <li key={step.num} className="vc-pathway-card">
-                <span className="vc-pathway-num">{step.num}</span>
-                <h3 className="vc-pathway-label">{step.label}</h3>
-                <p className="vc-pathway-desc">{step.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="vc-approach" id="approach">
-        <div className="wrap">
-          <SectionHeader
-            num="§ 02 — Investment Approach"
-            title={
-              <>
-                Three principles.
-                <br />
-                Long-term capital.
-              </>
+                invest in.
+              </span>
             }
             lead="Nayokan VC does not invest in isolation. Capital is deployed alongside training, mentorship, market access and productive-asset development from the wider ecosystem."
-            
           />
           <div className="vc-pillars">
             {PILLARS.map((p) => (
@@ -148,19 +145,56 @@ export default async function VentureCapital() {
               </article>
             ))}
           </div>
+
+          <div className="spec-grid" style={{ alignItems: "start", marginTop: 64 }}>
+            <div className="spec-head">
+              <h3>
+                Where we
+                <br />
+                deploy capital.
+              </h3>
+            </div>
+            <div>
+              <div className="sub-3col-grid-responsive">
+                {SECTORS.map((s, i) => (
+                  <div key={s} style={{ background: "var(--bone)", padding: "32px 24px" }}>
+                    <div style={MONO}>SECTOR {String(i + 1).padStart(2, "0")}</div>
+                    <h4 style={{ ...H4, fontSize: "1.15rem", marginTop: 8 }}>{s}</h4>
+                  </div>
+                ))}
+              </div>
+              <div style={{ border: "1px solid var(--line)", background: "var(--bone)", padding: 32, marginTop: 24 }}>
+                <div className="vc-spec-row">
+                  {FOCUS.map(([k, v]) => (
+                    <div key={k}>
+                      <span className="meta" style={{ color: "var(--muted)" }}>{k}</span>
+                      <div style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: "1.4rem", letterSpacing: "-0.03em", marginTop: 6 }}>
+                        {v}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ marginTop: 24, color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.55, maxWidth: "64ch" }}>
+                  Precise ticket ranges and instrument terms are agreed at term-sheet stage and vary
+                  by venture.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="vc-pipeline">
+      {/* HOW THE PROCESS WORKS */}
+      <section className="vc-pipeline" id="process" aria-labelledby="vc-process-title">
         <div className="wrap">
           <SectionHeader
-            num="§ 03 — How we invest"
+            num="§ 02 — How it works"
             title={
-              <>
+              <span id="vc-process-title">
                 From referral
                 <br />
                 to portfolio.
-              </>
+              </span>
             }
             lead="Every venture follows the same review path."
           />
@@ -173,8 +207,23 @@ export default async function VentureCapital() {
               </li>
             ))}
           </ol>
-          {ventures.length > 0 && (
-            <div className="vc-table vc-table--compact" style={{ marginTop: 56 }}>
+        </div>
+      </section>
+
+      {/* PORTFOLIO: consented ventures only */}
+      <section className="section" id="portfolio" aria-labelledby="vc-portfolio-title">
+        <div className="wrap">
+          <SectionHeader
+            num="§ 03 — Portfolio"
+            title={
+              <span id="vc-portfolio-title">
+                Ventures we <em>back</em>.
+              </span>
+            }
+            lead="Only ventures that have consented to disclosure appear by name. Financial detail is never published before close."
+          />
+          {ventures.length > 0 ? (
+            <div className="vc-table vc-table--compact">
               <div className="vc-thead">
                 <span>Ref.</span>
                 <span>Venture</span>
@@ -193,37 +242,69 @@ export default async function VentureCapital() {
                 </div>
               ))}
             </div>
+          ) : (
+            <PublishingNote
+              title="Ventures are listed here only with their written consent."
+              actions={
+                <a href="#investors" className="btn btn-ghost">
+                  Get in touch
+                </a>
+              }
+            >
+              <p>
+                Nayokan VC backs enterprises that build lasting productive capacity, most of them
+                sourced from the VTI clusters and the Startup Centre.
+              </p>
+            </PublishingNote>
           )}
+          <div style={{ background: "var(--bone)", padding: "clamp(20px, 4vw, 32px)", border: "1px solid var(--line)", marginTop: 40 }}>
+            <span className="meta">What we publish, and when</span>
+            <dl className="vc-disclosure">
+              {DISCLOSURE.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      <section className="vc-enquiry" id="enquiry">
+      {/* FOUNDERS, INVESTORS AND PARTNERS */}
+      <section className="vc-enquiry" id="investors" aria-labelledby="vc-investors-title">
         <div className="wrap">
           <div className="vc-enquiry-grid">
             <div className="vc-enquiry-body">
-              <h2 style={{ marginTop: 16 }}>
-                Deploy capital
-                <br />
-                into <em>productive</em>
-                <br />
-                Cameroon.
+              <h2 id="vc-investors-title" style={{ marginTop: 16 }}>
+                Begin a<br />
+                <em>conversation.</em>
               </h2>
               <p className="lead on-dark" style={{ color: "var(--muted-invert)", marginTop: 24 }}>
-                Nayokan VC works with institutional investors, development finance partners and
-                co-investors aligned with productive-sector development in Central Africa.
+                Nayokan VC works with institutional investors, development finance partners,
+                co-investors, corporate partners, higher institutes and entrepreneurs aligned with
+                productive-sector development in Central Africa. Partnership conversations begin
+                with a written brief.
               </p>
               <div className="cta-contact">
                 <div>
-                  <span className="meta on-dark">Investor relations</span>
+                  <span className="meta on-dark">Investors and partners</span>
                   <span>Use the enquiry form</span>
                 </div>
                 <div>
-                  <span className="meta on-dark">Yaoundé</span>
-                  <span>Cameroon · Central Region</span>
+                  <span className="meta on-dark">Founders</span>
+                  <span>
+                    Choose “Entrepreneur” in the form, or{" "}
+                    <a href={siteUrl("startup", "/apply")} data-world-transition="startup">
+                      apply to the Startup Centre ↗
+                    </a>
+                  </span>
                 </div>
               </div>
             </div>
-            <VcEnquiryForm />
+            <div style={{ background: "var(--bone)", padding: "clamp(28px, 4vw, 48px) clamp(20px, 3.5vw, 40px)" }}>
+              <VcPartnerForm />
+            </div>
           </div>
         </div>
       </section>

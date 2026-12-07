@@ -27,9 +27,9 @@ Start here:
 - `Designs/`: the approved Genspark design package. Visual source of truth. Read-only.
 
 Rules:
-- Do not redesign. Port designs into React components; never iframe or ship the static HTML.
-- Never fabricate institutional facts. Demo content carries `provenance.isDemo`; fields in `unconfirmedFields` are withheld from public pages (`src/platform/content/governance.ts`), never tagged "tbc". Unverified metrics show no number, only "Published once verified". Unconfirmed partners, mentors and ventures are not listed; a `PublishingNote` explains what will appear.
-- Corporate navigation introduces VTI, the Startup Centre and Hospitality through What We Do (`/what-we-do`), which carries their contextual CTAs. Venture Capital retains its corporate header link.
+- Do not redesign the visual language. Port designs into React components; never iframe or ship the static HTML. Page structure follows the approved structure proposal (below).
+- Never fabricate institutional facts. Demo content carries `provenance.isDemo`; fields in `unconfirmedFields` are withheld from public pages (`src/platform/content/governance.ts`), never tagged "tbc". Unverified metrics show no number and no empty tile: when none in a group is verified, a "How we measure impact" note stands in (spec W-43). Verified metrics show their definition, period and date. Unconfirmed partners, mentors and ventures are not listed; a `PublishingNote` explains what will appear.
+- Site structure follows the approved proposal in `docs/architecture/ia-proposal.md` (owner-approved 25 Nov 2026; it supersedes the October 2026 What-We-Do-only rule). Corporate header: About · Services ▾ (VTI, Startup Centre, Venture Capital, Hospitality) · Products ▾ (NAMACS brick centre, Agri Business) · Programmes · News · Contact + Apply. Every site has Contact, About and a how-to-apply page; contact details sit first on Contact pages. Say each thing once and link to it.
 - Hostnames and the admin site selector are never security boundaries; authorization is server-side + RLS.
 - Imports: `@/` maps to `src/`. Sites must not import other sites (`src/sites/<site>`); shared code goes to `src/ui` or `src/platform`.
 - Commands: `npm run dev`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`.

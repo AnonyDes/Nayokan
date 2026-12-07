@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FormState } from "@/platform/forms/actions";
 import { submitApplication } from "@/platform/forms/actions";
 import { trackEvent } from "@/platform/analytics";
 import type { SiteId, World } from "@/platform/sites/types";
+import { FormAttribution, HEARD_ABOUT_LABEL, HeardAboutSelect } from "./form-attribution";
+import { useSavedProgress } from "./use-saved-progress";
 
 // ---------------------------------------------------------------------------
 // Six-step programme application (application.html) — shared by corporate
@@ -36,6 +38,13 @@ const EDUCATION = [
 
 const AGE_BANDS = ["18–22", "23–28", "29–35", "35+"];
 
+// Consents are never saved on the device or restored: the applicant ticks
+// them afresh each time.
+const NOT_SAVED = ["confirmAccurate", "consentContact", "updatesOptIn", "featureOptIn"] as const;
+
+const noopSubscribe = () => () => {};
+const hasProgrammeParam = () => new URLSearchParams(window.location.search).has("programme");
+
 export interface ProgrammeOption {
   value: string;
   label: string;
@@ -61,19 +70,35 @@ export function ApplicationForm({
 }) {
   const [step, setStep] = useState(1);
   const [state, action, pending] = useActionState(submitApplication, IDLE);
-  const [values, setValues] = useState<Record<string, string>>({
-    programme: defaultProgramme ?? programmeOptions[0]?.value ?? "",
-  });
+  const progress = useSavedProgress(`nayokan:application:${site}`, NOT_SAVED);
+  const programmeInUrl = useSyncExternalStore(noopSubscribe, hasProgrammeParam, () => true);
+  // What the applicant changed in this visit, layered over the answers saved
+  // on this device, layered over the programme default. A programme picked
+  // through the link (?programme=) wins over a saved one.
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const values = useMemo((): Record<string, string> => {
+    const { programme: savedProgramme, ...restored } = progress.saved;
+    const programme =
+      !programmeInUrl && savedProgramme && programmeOptions.some((p) => p.value === savedProgramme)
+        ? savedProgramme
+        : (defaultProgramme ?? programmeOptions[0]?.value ?? "");
+    return { ...restored, programme, ...edits };
+  }, [progress.saved, edits, programmeInUrl, defaultProgramme, programmeOptions]);
   const tracked = useRef(false);
+  const { clear } = progress;
 
   useEffect(() => {
     if (state.status === "success" && !tracked.current) {
       tracked.current = true;
+      clear();
       trackEvent("form_submit", { site, world, form: "application" });
     }
-  }, [state.status, site, world]);
+  }, [state.status, site, world, clear]);
 
-  const set = (name: string, v: string) => setValues((s) => ({ ...s, [name]: v }));
+  const set = (name: string, v: string) => {
+    setEdits((s) => ({ ...s, [name]: v }));
+    progress.save({ ...values, [name]: v });
+  };
   const go = (n: number) => {
     setStep(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -117,6 +142,7 @@ export function ApplicationForm({
 
       <div className="appl-body">
         <form action={action}>
+          <FormAttribution />
           {/* STEP 1 — intro */}
           <section className="appl-step-content" hidden={step !== 1} aria-label="Step 1 — Getting started">
             <h2 style={{ marginTop: 8 }}>Before you begin.</h2>
@@ -194,7 +220,7 @@ export function ApplicationForm({
                 ))}
               </select>
             </div>
-            <StepNav step={2} onBack={() => go(1)} onNext={() => go(3)} />
+            <StepNav step={2} saved={progress.enabled} onBack={() => go(1)} onNext={() => go(3)} />
           </section>
 
           {/* STEP 3 — programme */}
@@ -231,7 +257,7 @@ export function ApplicationForm({
                 ))}
               </select>
             </div>
-            <StepNav step={3} onBack={() => go(2)} onNext={() => go(4)} />
+            <StepNav step={3} saved={progress.enabled} onBack={() => go(2)} onNext={() => go(4)} />
           </section>
 
           {/* STEP 4 — motivation */}
@@ -261,7 +287,11 @@ export function ApplicationForm({
               <label htmlFor="a-plans">What would you do with what you learn?</label>
               <textarea id="a-plans" name="plans" placeholder="Concrete plans, if you have them." value={value("plans")} onChange={(e) => set("plans", e.target.value)} />
             </div>
-            <StepNav step={4} onBack={() => go(3)} onNext={() => go(5)} />
+            <div className="appl-field">
+              <label htmlFor="a-heard">{HEARD_ABOUT_LABEL}</label>
+              <HeardAboutSelect id="a-heard" value={value("heardAbout")} onChange={(v) => set("heardAbout", v)} />
+            </div>
+            <StepNav step={4} saved={progress.enabled} onBack={() => go(3)} onNext={() => go(5)} />
           </section>
 
           {/* STEP 5 — consent */}
@@ -301,13 +331,13 @@ export function ApplicationForm({
                 </span>
               )}
             </div>
-            <StepNav step={5} onBack={() => go(4)} onNext={() => go(6)} />
+            <StepNav step={5} saved={progress.enabled} onBack={() => go(4)} onNext={() => go(6)} />
           </section>
 
           {/* STEP 6 — review */}
           <section className="appl-step-content" hidden={step !== 6} aria-label="Step 6 — Review">
             <h2 style={{ marginTop: 8 }}>Review before submitting.</h2>
-            <p className="step-hint">This is a demo — no real submission. In production, this becomes your signed summary.</p>
+            <p className="step-hint">Check your answers below. When you submit, you will see a reference number for your application.</p>
             <div className="appl-review-grid">
               <ReviewRow k="Programme" v={programmeLabel} />
               <ReviewRow k="Cluster" v={value("cluster") || "—"} missing={!value("cluster")} tag="from step 03" />
@@ -329,6 +359,7 @@ export function ApplicationForm({
                 </button>
               </div>
             </div>
+            {progress.enabled && state.status !== "success" && <SaveNote />}
             {state.status === "error" && (
               <p role="alert" style={{ marginTop: 16, color: "var(--muted)" }}>
                 Some fields need attention — go back to fix them, then submit again.
@@ -349,19 +380,31 @@ export function ApplicationForm({
   );
 }
 
-function StepNav({ step, onBack, onNext }: { step: number; onBack: () => void; onNext: () => void }) {
+function StepNav({ step, saved, onBack, onNext }: { step: number; saved: boolean; onBack: () => void; onNext: () => void }) {
   return (
-    <div className="appl-actions">
-      <button type="button" onClick={onBack} className="link-inline">
-        ← Back
-      </button>
-      <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-        <span className="step-nav">Step {String(step).padStart(2, "0")} of 06</span>
-        <button type="button" onClick={onNext} className="btn btn-primary">
-          Continue <span className="arrow">→</span>
+    <>
+      <div className="appl-actions">
+        <button type="button" onClick={onBack} className="link-inline">
+          ← Back
         </button>
+        <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+          <span className="step-nav">Step {String(step).padStart(2, "0")} of 06</span>
+          <button type="button" onClick={onNext} className="btn btn-primary">
+            Continue <span className="arrow">→</span>
+          </button>
+        </div>
       </div>
-    </div>
+      {saved && <SaveNote />}
+    </>
+  );
+}
+
+// Unobtrusive autosave line (same treatment as the forms' privacy note).
+function SaveNote() {
+  return (
+    <p style={{ marginTop: 16, fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--muted)", letterSpacing: "0.02em" }}>
+      Your answers are saved on this device.
+    </p>
   );
 }
 

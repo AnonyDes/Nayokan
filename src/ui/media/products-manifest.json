@@ -1,0 +1,308 @@
+{
+  "agri-beans": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 32080
+      },
+      {
+        "w": 800,
+        "bytes": 70014
+      },
+      {
+        "w": 810,
+        "bytes": 74408
+      }
+    ]
+  },
+  "agri-greens": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 39998
+      },
+      {
+        "w": 800,
+        "bytes": 82700
+      },
+      {
+        "w": 810,
+        "bytes": 86664
+      }
+    ]
+  },
+  "agri-leaf-wrapped": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 70998
+      },
+      {
+        "w": 800,
+        "bytes": 170794
+      },
+      {
+        "w": 810,
+        "bytes": 177062
+      }
+    ]
+  },
+  "agri-packed": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 41960
+      },
+      {
+        "w": 800,
+        "bytes": 88000
+      },
+      {
+        "w": 810,
+        "bytes": 91998
+      }
+    ]
+  },
+  "namacs-brick-close": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 40778
+      },
+      {
+        "w": 800,
+        "bytes": 90532
+      },
+      {
+        "w": 810,
+        "bytes": 92994
+      }
+    ]
+  },
+  "namacs-brick-views": {
+    "width": 1280,
+    "height": 1024,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 11154
+      },
+      {
+        "w": 800,
+        "bytes": 39966
+      },
+      {
+        "w": 1280,
+        "bytes": 104480
+      }
+    ]
+  },
+  "namacs-brick": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 59806
+      },
+      {
+        "w": 800,
+        "bytes": 163650
+      },
+      {
+        "w": 960,
+        "bytes": 222508
+      }
+    ]
+  },
+  "namacs-press-shed": {
+    "width": 1080,
+    "height": 810,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 43282
+      },
+      {
+        "w": 800,
+        "bytes": 98284
+      },
+      {
+        "w": 1080,
+        "bytes": 147282
+      }
+    ]
+  },
+  "namacs-press-team": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 64360
+      },
+      {
+        "w": 800,
+        "bytes": 129304
+      },
+      {
+        "w": 810,
+        "bytes": 131774
+      }
+    ]
+  },
+  "namacs-quality-check": {
+    "width": 1080,
+    "height": 810,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 32720
+      },
+      {
+        "w": 800,
+        "bytes": 69896
+      },
+      {
+        "w": 1080,
+        "bytes": 107238
+      }
+    ]
+  },
+  "namacs-screening": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 60584
+      },
+      {
+        "w": 800,
+        "bytes": 124166
+      },
+      {
+        "w": 810,
+        "bytes": 128964
+      }
+    ]
+  },
+  "namacs-site": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 52428
+      },
+      {
+        "w": 800,
+        "bytes": 119962
+      },
+      {
+        "w": 810,
+        "bytes": 122044
+      }
+    ]
+  },
+  "namacs-soil-prep": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 68550
+      },
+      {
+        "w": 800,
+        "bytes": 147612
+      },
+      {
+        "w": 810,
+        "bytes": 150094
+      }
+    ]
+  },
+  "namacs-stack-2": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 57482
+      },
+      {
+        "w": 800,
+        "bytes": 118132
+      },
+      {
+        "w": 810,
+        "bytes": 122084
+      }
+    ]
+  },
+  "namacs-stack": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 56978
+      },
+      {
+        "w": 800,
+        "bytes": 113730
+      },
+      {
+        "w": 810,
+        "bytes": 118104
+      }
+    ]
+  },
+  "namacs-training-instructor": {
+    "width": 810,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 42528
+      },
+      {
+        "w": 800,
+        "bytes": 82034
+      },
+      {
+        "w": 810,
+        "bytes": 85186
+      }
+    ]
+  },
+  "namacs-training-room": {
+    "width": 1080,
+    "height": 810,
+    "variants": [
+      {
+        "w": 480,
+        "bytes": 28038
+      },
+      {
+        "w": 800,
+        "bytes": 56390
+      },
+      {
+        "w": 1080,
+        "bytes": 82708
+      }
+    ]
+  }
+}

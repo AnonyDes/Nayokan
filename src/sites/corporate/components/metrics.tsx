@@ -1,51 +1,47 @@
 import type { PublicMetric } from "@/platform/content/types";
 import { CountUp } from "@/ui/components/count-up";
-import { Pending } from "@/ui/components/pending";
 
 // Impact metric rendering — governance rule: value is null unless verified.
-// Unverified → no number at all, a quiet rule and "Published once verified".
-// Verified → count-up. An unverified figure is never shown as confirmed.
+// Only verified figures are drawn (count-up, with their reporting period).
+// Unverified measures are not shown as empty tiles: when a group has no
+// verified figure, the page shows ImpactMeasureNote instead.
 
-function isPublished(metric: PublicMetric): metric is PublicMetric & { value: number } {
+export type PublishedMetric = PublicMetric & { value: number };
+
+export function isPublished(metric: PublicMetric): metric is PublishedMetric {
   return metric.verified && metric.value !== null;
 }
 
-export function ImpactCell({ metric, index }: { metric: PublicMetric; index: number }) {
+export function publishedMetrics(metrics: PublicMetric[]): PublishedMetric[] {
+  return metrics.filter(isPublished);
+}
+
+export function ImpactCell({ metric, index }: { metric: PublishedMetric; index: number }) {
   return (
-    <div className={`impact-cell${isPublished(metric) ? "" : " is-pending"}`}>
+    <div className="impact-cell">
       <span className="meta">
         {String(index + 1).padStart(2, "0")} · {metric.label}
       </span>
-      {isPublished(metric) ? (
-        <CountUp value={metric.value} className="impact-num" />
-      ) : (
-        <div className="impact-num impact-num-pending">
-          <span className="impact-pending-rule" aria-hidden="true" />
-          <Pending>Published once verified</Pending>
-        </div>
-      )}
+      <CountUp value={metric.value} className="impact-num" />
+      {metric.reportingPeriod && <span className="impact-plus">{metric.reportingPeriod}</span>}
       {metric.description && <p className="impact-desc">{metric.description}</p>}
     </div>
   );
 }
 
-export function BigMetric({ metric, index, sub }: { metric: PublicMetric; index: number; sub?: string }) {
+export function BigMetric({ metric, index, sub }: { metric: PublishedMetric; index: number; sub?: string }) {
   return (
-    <div className={`big-metric${isPublished(metric) ? "" : " is-pending"}`}>
+    <div className="big-metric">
       <div>
         <span className="meta">
           {String(index + 1).padStart(2, "0")} · {sub ?? metric.label}
         </span>
       </div>
-      {isPublished(metric) ? (
-        <CountUp value={metric.value} className="num-huge" />
-      ) : (
-        <div className="num-huge num-pending">
-          <span className="impact-pending-rule" aria-hidden="true" />
-          <Pending>Published once verified</Pending>
-        </div>
-      )}
-      <div className="num-plus">{metric.label}</div>
+      <CountUp value={metric.value} className="num-huge" />
+      <div className="num-plus">
+        {metric.label}
+        {metric.reportingPeriod && ` · ${metric.reportingPeriod}`}
+      </div>
       {metric.sourceLabel && <h4>{metric.sourceLabel}</h4>}
       {metric.description && <p>{metric.description}</p>}
     </div>

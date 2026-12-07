@@ -11,19 +11,13 @@ test.describe("corporate routes", () => {
     "/",
     "/what-we-do",
     "/about",
-    "/impact",
     "/partners",
-    "/insights",
+    "/news",
     "/contact",
     "/programmes",
-    "/application",
+    "/apply",
     "/venture-capital",
-    "/venture-capital/approach",
-    "/venture-capital/pipeline",
-    "/venture-capital/portfolio",
-    "/venture-capital/partner",
     "/hospitality",
-    "/hospitality/properties",
     "/privacy",
     "/terms",
     "/sitemap",
@@ -38,10 +32,10 @@ test.describe("corporate routes", () => {
     });
   }
 
-  test("insights article renders", async ({ page }) => {
+  test("news article renders", async ({ page }) => {
     // Slugs come from the content repository — follow the first card link.
-    await go(page, "/insights");
-    const first = page.locator('a[href^="/insights/"]').first();
+    await go(page, "/news");
+    const first = page.locator('a[href^="/news/"]').first();
     await expect(first).toBeVisible();
     const res = await go(page, (await first.getAttribute("href"))!);
     expect(res?.status()).toBe(200);
@@ -49,11 +43,36 @@ test.describe("corporate routes", () => {
   });
 
   test("property detail renders", async ({ page }) => {
-    await go(page, "/hospitality/properties");
+    await go(page, "/hospitality");
     const first = page.locator('a[href^="/hospitality/properties/"]').first();
     await expect(first).toBeVisible();
     const res = await go(page, (await first.getAttribute("href"))!);
     expect(res?.status()).toBe(200);
+  });
+
+  // Merged pages keep their old URLs working (next.config.ts). Each target
+  // anchor must exist on the destination page.
+  const merged: [string, string, string][] = [
+    ["/venture-capital/approach", "/venture-capital", "approach"],
+    ["/venture-capital/pipeline", "/venture-capital", "process"],
+    ["/venture-capital/portfolio", "/venture-capital", "portfolio"],
+    ["/venture-capital/partner", "/venture-capital", "investors"],
+    ["/hospitality/properties", "/hospitality", "properties"],
+    ["/impact", "/about", "impact"],
+  ];
+  for (const [from, to, anchor] of merged) {
+    test(`${from} redirects to ${to}#${anchor}`, async ({ page }) => {
+      await go(page, from);
+      await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, "\\/")}#${anchor}$`));
+      await expect(page.locator(`#${anchor}`)).toBeAttached();
+    });
+  }
+
+  test("/insights and /application redirect to /news and /apply", async ({ page }) => {
+    await go(page, "/insights");
+    await expect(page).toHaveURL(/\/news$/);
+    await go(page, "/application");
+    await expect(page).toHaveURL(/\/apply$/);
   });
 
   test("unknown route 404s with site chrome", async ({ page }) => {
@@ -112,6 +131,20 @@ test.describe("corporate chrome + a11y", () => {
     await expect(xmlLink).toHaveAttribute("href", /\/sitemap\.xml$/);
   });
 
+  test("contact page leads with contact details, then routes, then the form", async ({ page }) => {
+    await go(page, "/contact");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Contact details" })).toBeVisible();
+    const routes = page.locator(".routes-grid .route-card");
+    await expect(routes).toHaveCount(6);
+    await expect(page.locator(".route-card[href$='/venture-capital#investors']")).toBeAttached();
+    await expect(page.locator(".route-card[href$='/hospitality#enquire']")).toBeAttached();
+    await expect(page.locator(".route-card[href$='/partners']")).toBeAttached();
+    await expect(page.locator(".route-card[href*='vti.nayokan'][href$='/apply']")).toBeAttached();
+    await expect(page.locator(".route-card[href*='startup.nayokan'][href$='/apply']")).toBeAttached();
+    await expect(page.locator("section#form form")).toBeVisible();
+  });
+
   test("contact form validates before submit", async ({ page }) => {
     await go(page, "/contact");
     const submit = page.locator("form button[type='submit']").first();
@@ -120,62 +153,80 @@ test.describe("corporate chrome + a11y", () => {
     await expect(page.locator("form").first()).toBeVisible();
   });
 
-  test("application flow shows six steps", async ({ page }) => {
-    await go(page, "/application");
-    await expect(page.getByRole("region", { name: "Step 1 — Getting started" })).toBeVisible();
+  test("apply page offers VTI and the Startup Centre", async ({ page }) => {
+    await go(page, "/apply");
+    await expect(page.getByRole("link", { name: /Vocational training \(VTI\)/ })).toHaveAttribute("href", /vti\.nayokan.*\/apply$/);
+    await expect(page.getByRole("link", { name: /Startup support \(Startup Centre\)/ })).toHaveAttribute("href", /startup\.nayokan.*\/apply$/);
   });
 
-  test("unverified metrics show no number, only a verification state", async ({ page }) => {
-    await go(page, "/impact");
-    await expect(page.getByText("Published once verified").first()).toBeVisible();
-    for (const text of await page.locator(".num-pending, .impact-num-pending").allInnerTexts()) {
-      expect(text).not.toMatch(/\d/);
-    }
+  test("unverified metrics render no empty tiles, only the measurement note", async ({ page }) => {
+    await go(page, "/about");
+    await expect(page.locator("section#impact").getByRole("heading", { name: "How we measure impact" })).toBeVisible();
+    await expect(page.locator(".num-pending, .impact-num-pending, .is-pending")).toHaveCount(0);
+    await expect(page.getByText("Published once verified")).toHaveCount(0);
   });
 });
 
 test.describe("ecosystem gateway", () => {
-  test("prospective students can reach the training enquiry from the home hero", async ({ page }) => {
+  test("home hero offers training, startup support and contact", async ({ page }) => {
     await go(page, "/");
     const findTraining = page.getByRole("link", { name: "Find training" });
     await expect(findTraining).toBeInViewport();
-    await findTraining.click();
-    await expect(page).toHaveURL(/\/what-we-do#training$/);
-
-    const howToJoin = page.getByRole("link", { name: /How to join VTI/ });
-    await expect(howToJoin).toBeInViewport();
-    await howToJoin.click();
-    await expect(page).toHaveURL(/vti\.nayokan\.localhost:\d+\/apply$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("not open yet");
-    const register = page.getByRole("link", { name: "Register interest" });
-    await expect(register).toBeInViewport();
-    await register.click();
-    await expect(page).toHaveURL(/vti\.nayokan\.localhost:\d+\/#apply$/);
-    await expect(page.locator("#apply form")).toBeVisible();
+    await expect(findTraining).toHaveAttribute("href", /vti\.nayokan\.localhost:\d+\/?$/);
+    await expect(page.getByRole("link", { name: "Get startup support" })).toHaveAttribute("href", /startup\.nayokan\.localhost:\d+\/?$/);
+    await expect(page.locator(".hero-actions a", { hasText: "Contact" })).toHaveAttribute("href", "/contact");
   });
 
-  test("corporate navigation introduces VTI, Startup and Hospitality through What We Do", async ({ page }) => {
+  test("home says each thing once: services, programmes, how it works, news, contact strip", async ({ page }) => {
     await go(page, "/");
-    const labels = (await page.locator("header .nav-links a").allInnerTexts()).map((t) => t.trim());
-    expect(labels).toEqual(["What we do", "Venture Capital", "Impact", "Insights", "About"]);
-    await expect(page.locator("header .nav-cta")).toHaveText("Contact");
-    for (const label of labels) expect(label).not.toMatch(/VTI|Startup|Hospitality/i);
+    await expect(page.locator("section#services .fw-item")).toHaveCount(4);
+    await expect(page.getByRole("heading", { name: "How it works." })).toHaveCount(1);
+    await expect(page.getByText("How the pieces fit together")).toHaveCount(0);
+    await expect(page.getByText("Four distinct worlds")).toHaveCount(0);
+    await expect(page.getByText("Evidence over exaggeration")).toHaveCount(0);
+    await expect(page.locator('a[href^="/news/"]').first()).toBeAttached();
+    await expect(page.locator(".contact-strip")).toBeVisible();
   });
 
-  test("What We Do explains each world before its contextual CTA", async ({ page }) => {
+  test("corporate navigation follows the structure proposal", async ({ page }) => {
+    await go(page, "/");
+    const top = page.locator("header .nav-links > .nav-link, header .nav-links > .nav-dropdown > .nav-dropdown-toggle");
+    const labels = (await top.allInnerTexts()).map((t) => t.replace("▾", "").trim());
+    expect(labels).toEqual(["About", "Services", "Programmes", "News", "Contact"]);
+    await expect(page.locator("header .nav-cta")).toHaveText("Apply");
+    const services = (await page.locator("header .nav-dropdown-menu a").allInnerTexts()).map((t) => t.replace("↗", "").trim());
+    expect(services).toEqual(["All services", "Vocational Training", "Startup Centre", "Venture Capital", "Hospitality"]);
+  });
+
+  test("Services explains each service with who it is for, what you get and two links", async ({ page }) => {
     await go(page, "/what-we-do");
     for (const id of ["vti", "startup", "venture-capital", "hospitality"]) {
       const section = page.locator(`section#${id}`);
       await expect(section).toBeVisible();
-      await expect(section.getByText("Why it exists")).toBeVisible();
-      await expect(section.getByText("Who it serves")).toBeVisible();
+      await expect(section.getByText("Who it is for")).toBeVisible();
+      await expect(section.getByText("What you get")).toBeVisible();
+      await expect(section.locator(".wwd-world-cta a")).toHaveCount(2);
     }
     await expect(page.locator("section#vti a", { hasText: "Explore VTI" })).toHaveAttribute("href", /vti/);
+    await expect(page.locator("section#vti a", { hasText: "Apply to VTI" })).toHaveAttribute("href", /vti\.nayokan.*\/apply$/);
     await expect(page.locator("section#startup a", { hasText: "Explore Startup Centre" })).toHaveAttribute("href", /startup/);
+    await expect(page.locator("section#venture-capital a", { hasText: "Investor and partner enquiry" })).toHaveAttribute("href", "/venture-capital#investors");
+    await expect(page.locator("section#hospitality a", { hasText: "Enquire about a stay" })).toHaveAttribute("href", "/hospitality#enquire");
+  });
+
+  test("Venture Capital and Hospitality are single pages with their sections", async ({ page }) => {
+    await go(page, "/venture-capital");
+    for (const id of ["approach", "process", "portfolio", "investors"]) {
+      await expect(page.locator(`section#${id}`)).toBeAttached();
+    }
+    await expect(page.locator("section#investors form")).toBeVisible();
+    await go(page, "/hospitality");
+    await expect(page.locator("section#properties")).toBeAttached();
+    await expect(page.locator("section#enquire form")).toBeVisible();
   });
 
   test("no editorial notation is visible on public pages", async ({ page }) => {
-    for (const path of ["/", "/what-we-do", "/about", "/impact", "/venture-capital", "/hospitality", "/partners", "/contact"]) {
+    for (const path of ["/", "/what-we-do", "/about", "/venture-capital", "/hospitality", "/partners", "/contact", "/apply", "/news"]) {
       await go(page, path);
       const text = await page.locator("body").innerText();
       expect(text, path).not.toMatch(/\btbc\b|to be confirmed|\bdemo\b|— — —/i);

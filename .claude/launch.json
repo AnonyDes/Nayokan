@@ -12,6 +12,16 @@
       "autoPort": false
     },
     {
+      "name": "dev-alt",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NEXT_PUBLIC_SITE_ORIGIN_CORPORATE=http://nayokan.localhost:3100 NEXT_PUBLIC_SITE_ORIGIN_VTI=http://vti.nayokan.localhost:3100 NEXT_PUBLIC_SITE_ORIGIN_STARTUP=http://startup.nayokan.localhost:3100 NEXT_PUBLIC_ADMIN_ORIGIN=http://admin.nayokan.localhost:3100 npx next dev -p 3100"
+      ],
+      "port": 3100,
+      "autoPort": false
+    },
+    {
       "name": "prod",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

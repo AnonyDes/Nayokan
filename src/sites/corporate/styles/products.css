@@ -1,0 +1,174 @@
+/* Products — /products, /products/namacs, /products/agri-business and the
+   home "What we make" band. Same light theme and tokens as Hospitality;
+   photography and site footage carry the page. */
+
+.prod-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.section-header h2 em,
+.prod-order h2 em,
+.sub-hero h1 em { font-style: italic; font-weight: 500; color: var(--green-deep); }
+
+/* Mono label over media, as on Hospitality property photos */
+.prod-tag {
+  position: absolute;
+  z-index: 1;
+  top: 16px; left: 16px;
+  padding: 6px 10px;
+  background: rgba(10,10,10,0.6);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 0.66rem; letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.92);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Clips */
+.prod-clip { position: relative; overflow: hidden; background: var(--ink); margin: 0; }
+.prod-clip.is-tall { aspect-ratio: 9/16; }
+.prod-clip.is-wide { aspect-ratio: 16/9; }
+.loop-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prod-hero-clip { max-height: min(78vh, 760px); margin-left: auto; }
+.world-hero-right .prod-hero-clip.is-tall { width: min(100%, 420px); }
+
+/* Overview panels */
+.prod-overview { padding: clamp(48px, 7vw, 96px) 0 clamp(80px, 10vw, 128px); }
+.prod-panels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-7); }
+.prod-panel { display: flex; flex-direction: column; }
+.prod-panel-media {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 4/3; background: var(--bone-2);
+}
+.prod-panel-media .prod-img { transition: transform var(--dur-slow) var(--easing); }
+.prod-panel-media:hover .prod-img,
+.prod-panel-media:focus-visible .prod-img { transform: scale(1.03); }
+.prod-panel-body { padding-top: 28px; border-top: 1px solid var(--line); margin-top: 24px; }
+.prod-panel-title {
+  font-family: var(--font-heading); font-weight: 700;
+  font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.03em; line-height: 1.02;
+  margin-bottom: 16px;
+}
+.prod-panel-desc { color: var(--muted); font-size: 1.05rem; line-height: 1.55; max-width: 46ch; margin-bottom: 24px; }
+.prod-panel-links { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.prod-panels.is-compact .prod-panel-media { aspect-ratio: 16/10; }
+.prod-panels.is-compact .prod-panel-title { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+@media (max-width: 900px) { .prod-panels { grid-template-columns: 1fr; gap: var(--s-8); } }
+
+/* The brick */
+.prod-brick-grid {
+  display: grid; grid-template-columns: 0.85fr 1fr; gap: var(--s-7);
+  align-items: start;
+}
+.prod-brick-main { margin: 0; aspect-ratio: 3/4; overflow: hidden; background: var(--bone-2); }
+.prod-brick-views { margin: 0; border: 1px solid var(--line); background: #fff; }
+.prod-brick-views .prod-img { height: auto; object-fit: contain; }
+.prod-brick-views figcaption {
+  border-top: 1px solid var(--line); padding: 12px 16px;
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--muted);
+}
+.prod-facts {
+  display: grid; grid-template-columns: 1fr 1fr; margin-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.prod-facts > div { padding: 20px 20px 20px 0; border-bottom: 1px solid var(--line); }
+.prod-facts > div:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--line); }
+.prod-facts dt { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.prod-facts dd { margin-top: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+.prod-facts-note { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
+@media (max-width: 900px) { .prod-brick-grid { grid-template-columns: 1fr; } }
+
+/* How a brick is made: a filmstrip of five portrait clips */
+.prod-steps {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+}
+.prod-step-title {
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem;
+  letter-spacing: -0.02em; margin: 18px 0 8px;
+}
+.prod-step-text { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+@media (max-width: 1100px) {
+  /* Swipeable rail below desktop, each card peeking the next */
+  .prod-steps {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62vw, 260px);
+    overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px;
+    margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter);
+  }
+  .prod-step { scroll-snap-align: start; }
+}
+
+/* Training */
+.prod-training-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px;
+  align-items: stretch;
+}
+.prod-training-photo { margin: 0; aspect-ratio: 3/4; overflow: hidden; background: var(--bone-2); }
+.prod-training-cta {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 16px;
+  padding: 28px 0; border-top: 1px solid var(--line);
+  font-size: 1.05rem; color: var(--muted);
+}
+.prod-training-clip { grid-column: 1; grid-row: 1; }
+.prod-training-cta { grid-column: 1; grid-row: 2; }
+.prod-training-photo { grid-row: 1 / span 2; }
+@media (max-width: 900px) {
+  .prod-training-grid { grid-template-columns: 1fr 1fr; }
+  .prod-training-clip, .prod-training-cta { grid-column: 1 / -1; grid-row: auto; }
+  .prod-training-photo { grid-row: auto; }
+}
+
+/* On site: team clip + photo/clip wall */
+.prod-team {
+  display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: var(--s-7);
+  align-items: end; margin-bottom: var(--s-8);
+}
+.prod-team-text {
+  font-family: var(--font-heading); font-weight: 500;
+  font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.25; letter-spacing: -0.02em;
+  max-width: 24ch; margin-top: 12px;
+}
+.prod-wall { columns: 4 220px; column-gap: 16px; }
+.prod-wall-item { break-inside: avoid; display: grid; gap: 16px; margin-bottom: 16px; }
+.prod-wall-item > .prod-img { height: auto; }
+@media (max-width: 640px) {
+  .prod-team { grid-template-columns: 1fr; }
+  .prod-team-clip { max-width: 360px; }
+  .prod-wall { columns: 2; column-gap: 10px; }
+  .prod-wall-item { gap: 10px; margin-bottom: 10px; }
+}
+
+/* Agri: the range */
+.prod-range-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.prod-range-media { margin: 0; aspect-ratio: 4/5; overflow: hidden; background: var(--bone-2); }
+.prod-range-title {
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem;
+  letter-spacing: -0.02em; margin: 20px 0 8px;
+}
+.prod-range-text { color: var(--muted); font-size: 0.98rem; line-height: 1.5; }
+@media (max-width: 1100px) { .prod-range-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 540px) { .prod-range-grid { grid-template-columns: 1fr; } }
+
+/* Agri: why it matters */
+.prod-why-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s-8); align-items: start; }
+.prod-why-quote {
+  margin: 0; font-family: var(--font-heading); font-weight: 500;
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.15; letter-spacing: -0.03em;
+  border-left: 3px solid var(--green-deep); padding-left: clamp(20px, 3vw, 32px);
+}
+.prod-why-body { display: grid; gap: 18px; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+@media (max-width: 900px) { .prod-why-grid { grid-template-columns: 1fr; } }
+
+/* Order band */
+.prod-order { padding: clamp(80px, 10vw, 128px) 0; background: var(--paper); border-top: 1px solid var(--line); }
+.prod-order-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--s-8); align-items: start; }
+.prod-order h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); letter-spacing: -0.03em; }
+.prod-order-note { margin-top: 24px; color: var(--muted); font-size: 0.95rem; }
+.prod-order-note a { border-bottom: 1px solid var(--line-strong); color: var(--ink); }
+@media (max-width: 900px) { .prod-order-grid { grid-template-columns: 1fr; } }
+
+/* Home band */
+.home-products-foot {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  margin-top: var(--s-7); padding-top: 20px; border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.home-products-foot a { color: var(--ink); }

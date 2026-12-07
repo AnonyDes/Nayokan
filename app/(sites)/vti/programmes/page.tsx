@@ -4,6 +4,7 @@ import { siteUrl } from "@/platform/sites/registry";
 import { getContentRepository } from "@/platform/content";
 import { EditorialHero } from "@/ui/components/editorial-hero";
 import { ProgrammeCard } from "@/ui/components/programme-card";
+import { VTI_INTEREST_HREF } from "@/sites/vti/lib/programme-sections";
 
 export const metadata: Metadata = {
   title: "Programmes",
@@ -41,7 +42,7 @@ export default async function VtiProgrammes() {
         figure="Fig. — Session in the VTI computer lab · Yaoundé"
       >
         <div className="ed-hero-actions">
-          <a href="/apply" className="btn btn-primary">
+          <a href="/how-to-join" className="btn btn-primary">
             How to join <span className="arrow" aria-hidden="true">→</span>
           </a>
         </div>
@@ -51,7 +52,7 @@ export default async function VtiProgrammes() {
         <div className="wrap">
           <div className="ed-grid ed-grid--pair">
             {programmes.map((p) => (
-              <ProgrammeCard key={p.id} programme={p} href={`/programmes/${p.slug}`} />
+              <ProgrammeCard key={p.id} programme={p} href={`/programmes/${p.slug}`} waitlistHref={VTI_INTEREST_HREF} />
             ))}
           </div>
 
@@ -84,7 +85,7 @@ export default async function VtiProgrammes() {
               </div>
             </div>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <a href="/#apply" className="btn btn-primary">
+              <a href={VTI_INTEREST_HREF} className="btn btn-primary">
                 Register interest <span className="arrow">→</span>
               </a>
             </div>

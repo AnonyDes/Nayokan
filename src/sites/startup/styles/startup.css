@@ -177,6 +177,28 @@
   .pipeline-arrow { display: none; }
 }
 
+/* Six-milestone pathway summary (src/sites/startup/components/pathway-summary.tsx):
+   same stage card as above, as an ordered list of six. */
+ol.pipeline-track { list-style: none; margin: 0; padding: 0; }
+.pipeline-track--six { grid-template-columns: repeat(6, 1fr); }
+.pipeline-track--six .pipeline-stage { padding: 32px 20px; min-height: 300px; }
+.pipeline-stage .pipeline-stage-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 12px;
+}
+@media (max-width: 1200px) {
+  .pipeline-track--six { grid-template-columns: repeat(3, 1fr); }
+  .pipeline-track--six .pipeline-arrow { display: none; }
+}
+@media (max-width: 900px) {
+  .pipeline-track--six { grid-template-columns: 1fr; }
+  .pipeline-track--six .pipeline-stage { min-height: 0; }
+}
+
 /* Mentors */
 .mentors {
   padding: clamp(80px, 10vw, 128px) 0;
@@ -257,7 +279,8 @@
   font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--green-deep);
 }
-.port-card h4 {
+.port-card h4,
+.port-card .port-card-title {
   font-family: var(--font-heading);
   font-weight: 600; font-size: 1.05rem;
   letter-spacing: -0.015em; line-height: 1.2;
@@ -282,7 +305,7 @@
 }
 @media (max-width: 900px) { .portfolio-grid { grid-template-columns: 1fr; } }
 
-/* Universities partnership band */
+/* Higher institutes partnership band */
 .univ {
   padding: clamp(64px, 8vw, 96px) 0;
   background: var(--navy);
@@ -1735,3 +1758,13 @@
 
 
 
+
+/* Section headings in the spec-grid side column. The shared rule styles h3;
+   restructured Startup pages use h2 there so the heading order stays correct. */
+[data-site="startup"] .spec-grid .spec-head h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}

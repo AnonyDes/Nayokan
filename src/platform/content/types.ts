@@ -88,7 +88,14 @@ export interface SiteSettings {
   name: string;
   tagline?: string;
   contactEmail?: string;
+  /** Street address. Withheld publicly until confirmed (governance.ts). */
   address?: string;
+  /** Phone number as published, e.g. "+237 6xx xx xx xx". Rendered as a tel: link once confirmed. */
+  phone?: string;
+  /** WhatsApp number as published. Rendered as a wa.me link once confirmed. */
+  whatsapp?: string;
+  /** Admissions office hours as free text, e.g. "Monday to Friday, 08:00 to 16:00". */
+  admissionsHours?: string;
   social?: { label: string; href: string }[];
   defaultSeo: Seo;
   provenance: Provenance;
@@ -133,6 +140,11 @@ export interface Programme {
   location?: string;
   certification?: string;
   applicationDeadline?: string; // ISO date
+  /**
+   * Confirmed date applications open (ISO date). Drives the public
+   * "Opening <date>" status; absent → "Waitlist". Never estimated.
+   */
+  opensOn?: string;
   applicationOpen: boolean;
   places?: number;
   heroImage?: MediaRef;

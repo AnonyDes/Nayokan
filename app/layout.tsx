@@ -5,6 +5,7 @@ import { ScrollReveal } from "@/ui/components/reveal";
 import { MotionObserver } from "@/ui/motion/motion-observer";
 import { MotionStyles } from "@/ui/motion/motion-styles";
 import { PreviewLinkInterceptor } from "@/platform/sites/preview-nav";
+import { CampaignCapture } from "@/ui/components/form-attribution";
 import "./globals.css";
 
 // Fonts via next/font (not CSS @import, which Tailwind v4 does not support).
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${manrope.variable} ${inter.variable} ${plexMono.variable}`}>
       <body>
         <PreviewLinkInterceptor />
+        <CampaignCapture />
         <MotionStyles />
         <ScrollReveal />
         <MotionObserver />

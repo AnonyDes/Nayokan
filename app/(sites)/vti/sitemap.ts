@@ -4,16 +4,13 @@ import { siteUrl } from "@/platform/sites/registry";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const repo = await getContentRepository();
-  const [programmes, clusters] = await Promise.all([
-    repo.listProgrammes({ site: "vti" }),
-    repo.listClusters(),
-  ]);
+  const programmes = await repo.listProgrammes({ site: "vti" });
 
+  // Cluster pages merged into /about#clusters (redirected in next.config.ts).
   return [
-    ...["/", "/programmes", "/clusters", "/apply", "/privacy", "/terms"].map((p) => ({
+    ...["/", "/programmes", "/how-to-join", "/about", "/contact", "/apply", "/privacy", "/terms"].map((p) => ({
       url: siteUrl("vti", p),
     })),
     ...programmes.map((p) => ({ url: siteUrl("vti", `/programmes/${p.slug}`) })),
-    ...clusters.map((c) => ({ url: siteUrl("vti", `/clusters/${c.slug}`) })),
   ];
 }
