@@ -338,3 +338,81 @@ p { max-width: min(100%, 62ch); text-wrap: pretty; }
 }
 .divider-num.on-dark { color: var(--muted-invert); }
 .divider-num.on-dark::after { background: var(--line-invert); }
+
+/* Nav dropdown (corporate "Services") — structure proposal, docs/architecture/ia-proposal.md */
+.nav-dropdown { position: relative; }
+.nav-dropdown-toggle {
+  background: none; border: 0; cursor: pointer; font: inherit;
+  font-size: 0.92rem; font-weight: 500; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-dropdown-caret { font-size: 0.7em; transition: transform var(--dur-fast); }
+.nav-dropdown.open .nav-dropdown-caret { transform: rotate(180deg); }
+.nav-dropdown-menu {
+  display: none;
+  position: absolute; top: calc(100% + 10px); left: -16px; z-index: 60;
+  min-width: 240px; margin: 0; padding: 8px; list-style: none;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+}
+.nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown.open .nav-dropdown-menu { display: block; }
+.nav-dropdown-menu::before { content: ''; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+.nav-dropdown-menu a {
+  display: block; padding: 10px 12px; border-radius: var(--radius);
+  font-size: 0.9rem; font-weight: 500; color: var(--ink);
+}
+.nav-dropdown-menu a:hover, .nav-dropdown-menu a[aria-current="page"] { background: var(--bone); }
+.nav-mobile-panel .nav-mobile-sub { list-style: none; margin: 0; padding: 0 0 12px 16px; border-bottom: 1px solid var(--line); }
+.nav-mobile-panel .nav-mobile-links .nav-mobile-sub a {
+  padding: 10px 0; border-bottom: 0; font-size: 1.05rem; font-weight: 500;
+}
+
+/* Contact details + contact strip (src/ui/components/contact-details.tsx) */
+.contact-details { padding: var(--s-6) 0; }
+.contact-details-heading {
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem;
+  letter-spacing: -0.02em; margin: 0 0 var(--s-5);
+}
+.contact-details-list { margin: 0; border-top: 1px solid var(--line); }
+.contact-details-row {
+  display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: var(--s-4);
+  padding: 16px 0; border-bottom: 1px solid var(--line);
+}
+.contact-details-row dt {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); padding-top: 3px;
+}
+.contact-details-row dd { margin: 0; font-size: 1.05rem; font-weight: 500; }
+.contact-details-row dd a { text-decoration: underline; text-underline-offset: 3px; }
+.contact-details-note { margin: var(--s-4) 0 0; color: var(--muted); font-size: 0.92rem; max-width: 60ch; }
+.contact-details-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.contact-details-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-6); align-items: start;
+}
+.contact-map { margin: 0; }
+.contact-map iframe {
+  display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line);
+  background: var(--bone);
+}
+.contact-map figcaption { margin-top: 10px; font-size: 0.92rem; }
+.contact-map figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .contact-details-grid { grid-template-columns: 1fr; }
+}
+
+.contact-strip { background: var(--bone); border-top: 1px solid var(--line); padding: var(--s-7) 0; }
+.contact-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5); }
+.contact-strip-eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+.contact-strip-place { margin: 6px 0 0; font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.contact-strip-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); }
+.contact-strip-lines a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .contact-details-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* Form field "(optional)" marker (FormField). Dark forms override the colour. */
+.ff-optional { text-transform: none; color: var(--muted); }

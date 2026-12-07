@@ -4,12 +4,9 @@ import { siteUrl } from "@/platform/sites/registry";
 import { getContentRepository } from "@/platform/content";
 import { STARTUP_CENTRE_COPY } from "@/platform/content/worlds";
 import { WorldHero, WorldLocator } from "@/ui/components/heroes";
-import { SectionHeader } from "@/ui/components/section-header";
-import { onlyConfirmed } from "@/platform/content/governance";
-import { MediaSlot } from "@/ui/components/media-slot";
-import { PublishingNote } from "@/ui/components/publishing-note";
-import { MentorKinds } from "@/sites/startup/components/mentor-kinds";
-import { RelatedStrip, WORLD_LINKS } from "@/ui/components/strips";
+import { ContactStrip } from "@/ui/components/contact-details";
+import { PathwaySummary } from "@/sites/startup/components/pathway-summary";
+import { CohortDates } from "@/sites/startup/components/cohort-dates";
 
 export const metadata: Metadata = {
   title: "Startup Centre",
@@ -17,29 +14,27 @@ export const metadata: Metadata = {
   alternates: canonical("/"),
 };
 
-const PIPELINE = [
-  { num: "01", title: "Ideas & challenges", desc: "Research, founder-led ideas and corporate innovation challenges with productive potential — from researchers, entrepreneurs, independent innovators and companies.", tag: "Researchers · Founders · Companies" },
-  { num: "02", title: "Model", desc: "Business-model design, value proposition, unit economics and initial venture architecture — done with Nayokan mentors.", tag: "Mentorship · Framework" },
-  { num: "03", title: "Validate", desc: "Market validation, pilot customers, technical feasibility and first-revenue evidence — before capital deployment.", tag: "Pilots · Customers" },
-  { num: "04", title: "Commercialize", desc: "Structured go-to-market — the industry-application-focused programme, with partners for distribution and adoption.", tag: "Programme · Partners" },
-  { num: "05", title: "Scale", desc: "Handover into Nayokan Venture Capital for growth funding, or into strategic partnerships for continued expansion.", tag: "→ Venture Capital" },
-];
-
-// What a university partnership covers. Framework, not a partner list:
-// institutions are named only once a partnership is confirmed.
-const UNIVERSITY_FRAMEWORK = [
-  { title: "Research into ventures", desc: "A route for research outputs with productive potential into the commercialization pipeline." },
-  { title: "Shared IP framework", desc: "Clear, agreed terms for intellectual property before any venture is formed." },
-  { title: "Revenue and equity", desc: "Revenue sharing and long-term equity stakes in the ventures that result." },
-  { title: "Students and researchers", desc: "Access to mentorship, programmes and opportunities for the university's innovators." },
-];
-
-// Innovation in practice: illustrative photography for the Startup Centre's
-// world (founders, prototypes, mentoring), until Nayokan's own is supplied.
-const PRACTICE: { slot: "startup-programme-hero" | "startup-commercialization" | "world-startup"; label: string }[] = [
-  { slot: "startup-programme-hero", label: "001 · Founders at work" },
-  { slot: "startup-commercialization", label: "002 · Prototype to product" },
-  { slot: "world-startup", label: "003 · Mentorship" },
+// The two ways into the Startup Centre (W-16). Both start with the same
+// application for now; the route is chosen inside the form in a later change.
+const ROUTES = [
+  {
+    letter: "I",
+    tag: "Route 01",
+    track: "Innovator enrolment",
+    lead: "Individuals",
+    sub: "& early projects",
+    desc: "For researchers, students, independent innovators and early-stage founders with an idea to test. We help you test the idea, build a product and prepare to reach customers.",
+    pills: ["Research into products", "Testing with customers", "Mentoring"],
+  },
+  {
+    letter: "B",
+    tag: "Route 02",
+    track: "Business accelerator",
+    lead: "SMEs",
+    sub: "& existing businesses",
+    desc: "For existing ventures with a working prototype and initial customer traction, seeking structured commercialization, unit economics and scale.",
+    pills: ["MVP Built", "First Revenue", "Commercial Pathway"],
+  },
 ];
 
 // Living commercialization schematic: shows how innovation enters, circulates and exits.
@@ -107,22 +102,22 @@ function Blueprint() {
         <rect x="20" y="16" width="168" height="20" rx="3" fill="rgba(25, 230, 57, 0.08)" stroke="rgba(25, 230, 57, 0.28)" strokeWidth="0.8" />
         <circle cx="30" cy="26" r="3.2" fill="#19E639" className="bp-beacon" filter="url(#bp-glow)" />
         <text x="40" y="29.5" fontFamily="var(--font-mono, monospace)" fontSize="8" letterSpacing="1.2" fill="#19E639" fontWeight="600">
-          CIRCUIT · ACTIF · EN CONTINU
+          PIPELINE · ROLLING
         </text>
         <text x="440" y="29.5" textAnchor="end" fontFamily="var(--font-mono, monospace)" fontSize="8" letterSpacing="1" fill="rgba(255, 255, 255, 0.45)">
-          PROTOCOLE NAYOKAN · v2.4
+          NAYOKAN STARTUP CENTRE
         </text>
         <line x1="20" y1="44" x2="440" y2="44" stroke="rgba(255, 255, 255, 0.1)" strokeWidth="0.8" />
 
         {/* THREE COLUMNS TITLES */}
         <text x="20" y="64" fontFamily="var(--font-mono, monospace)" fontSize="8.5" letterSpacing="1.5" fill="#19E639" fontWeight="600">
-          01 · ENTRÉES R&amp;D
+          01 · R&amp;D INPUTS
         </text>
         <text x="156" y="64" fontFamily="var(--font-mono, monospace)" fontSize="8.5" letterSpacing="1.5" fill="#19E639" fontWeight="600">
-          02 · MOTEUR D&apos;INCUBATION
+          02 · INCUBATION ENGINE
         </text>
         <text x="345" y="64" fontFamily="var(--font-mono, monospace)" fontSize="8.5" letterSpacing="1.5" fill="#19E639" fontWeight="600">
-          03 · SORTIES MARCHÉ
+          03 · TO MARKET
         </text>
 
         {/* ======================================================== */}
@@ -245,8 +240,8 @@ function Blueprint() {
         <g className="bp-card">
           <rect x="20" y="78" width="88" height="46" rx="4" fill="url(#bp-grad-card)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
           <text x="28" y="93" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">R1 · LABS</text>
-          <text x="28" y="106" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Recherche Univ.</text>
-          <text x="28" y="117" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Brevets &amp; Thèses</text>
+          <text x="28" y="106" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Univ. Research</text>
+          <text x="28" y="117" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Patents &amp; Theses</text>
           <circle cx="108" cy="101" r="3" fill="#19E639" />
         </g>
 
@@ -254,43 +249,43 @@ function Blueprint() {
         <g className="bp-card">
           <rect x="20" y="140" width="88" height="46" rx="4" fill="url(#bp-grad-card)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
           <text x="28" y="155" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">R2 · TECH</text>
-          <text x="28" y="168" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Prototypes Ing.</text>
-          <text x="28" y="179" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Polytech &amp; Matériel</text>
+          <text x="28" y="168" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Eng. Prototypes</text>
+          <text x="28" y="179" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Polytech &amp; Hardware</text>
           <circle cx="108" cy="163" r="3" fill="#19E639" />
         </g>
 
         {/* Input 3: Field */}
         <g className="bp-card">
           <rect x="20" y="202" width="88" height="46" rx="4" fill="url(#bp-grad-card)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-          <text x="28" y="217" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">R3 · TERRAIN</text>
-          <text x="28" y="230" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Inventeurs Locaux</text>
-          <text x="28" y="241" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Solutions Métiers</text>
+          <text x="28" y="217" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">R3 · FIELD</text>
+          <text x="28" y="230" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Local Inventors</text>
+          <text x="28" y="241" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Trade Solutions</text>
           <circle cx="108" cy="225" r="3" fill="#19E639" />
         </g>
 
         {/* Inflow Sourcing Badge */}
         <rect x="20" y="260" width="88" height="84" rx="4" fill="rgba(25, 230, 57, 0.03)" stroke="rgba(25, 230, 57, 0.18)" strokeDasharray="3 3" />
-        <text x="28" y="276" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="#19E639" letterSpacing="0.8">SOURCING ANNUEL</text>
-        <text x="28" y="295" fontFamily="var(--font-heading, sans-serif)" fontSize="13" fontWeight="800" fill="#FFFFFF">48+ Projets</text>
-        <text x="28" y="310" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Comité scientifique</text>
-        <text x="28" y="331" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" fontWeight="600">FILTRAGE: ACTIF</text>
+        <text x="28" y="276" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="#19E639" letterSpacing="0.8">PROJECT INTAKE</text>
+        <text x="28" y="295" fontFamily="var(--font-heading, sans-serif)" fontSize="13" fontWeight="800" fill="#FFFFFF">Rolling</text>
+        <text x="28" y="310" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255,255,255,0.45)">Pipeline review</text>
+        <text x="28" y="331" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" fontWeight="600">STAGE MATCHING</text>
 
         {/* ======================================================== */}
         {/* COLUMN 2: INCUBATION ENGINE CORE                         */}
         {/* ======================================================== */}
         <rect x="146" y="74" width="158" height="274" rx="6" fill="rgba(10, 16, 12, 0.65)" stroke="rgba(25, 230, 57, 0.22)" strokeDasharray="4 4" strokeWidth="0.8" />
         <text x="156" y="88" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="rgba(25, 230, 57, 0.85)" letterSpacing="1">
-          CENTRE NAYOKAN STARTUP
+          NAYOKAN STARTUP CENTRE
         </text>
 
         {/* Stage 1: Ingest */}
         <g className="bp-card">
           <rect x="154" y="96" width="142" height="52" rx="4" fill="#111B14" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-          <text x="164" y="111" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">01 · CADRAGE PI</text>
+          <text x="164" y="111" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">01 · IP FRAMING</text>
           <rect x="238" y="100" width="50" height="13" rx="2" fill="rgba(25, 230, 57, 0.15)" stroke="rgba(25, 230, 57, 0.3)" strokeWidth="0.5" />
-          <text x="263" y="109.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">VALIDÉ ✓</text>
-          <text x="164" y="125" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">Protection PI &amp; Modèle</text>
-          <text x="164" y="138" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Partenariats Universitaires</text>
+          <text x="263" y="109.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">CLEARED ✓</text>
+          <text x="164" y="125" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">IP Protection &amp; Model</text>
+          <text x="164" y="138" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Higher Institutes</text>
           <circle cx="154" cy="122" r="3" fill="#19E639" />
           <circle cx="225" cy="148" r="3" fill="#19E639" />
         </g>
@@ -300,9 +295,9 @@ function Blueprint() {
           <rect x="154" y="174" width="142" height="52" rx="4" fill="#111B14" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
           <text x="164" y="189" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">02 · VALIDATION</text>
           <rect x="234" y="178" width="54" height="13" rx="2" fill="rgba(25, 230, 57, 0.15)" stroke="rgba(25, 230, 57, 0.3)" strokeWidth="0.5" />
-          <text x="261" y="187.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">94% FEAS.</text>
-          <text x="164" y="203" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">Pilotes &amp; Faisabilité</text>
-          <text x="164" y="216" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Tests Utilisateurs &amp; MVP</text>
+          <text x="261" y="187.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">FEASIBILITY</text>
+          <text x="164" y="203" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">Pilots &amp; Feasibility</text>
+          <text x="164" y="216" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">User Testing &amp; MVP</text>
           <circle cx="225" cy="174" r="3" fill="#19E639" />
           <circle cx="225" cy="226" r="3" fill="#19E639" />
         </g>
@@ -310,18 +305,18 @@ function Blueprint() {
         {/* Stage 3: Commercialize */}
         <g className="bp-card">
           <rect x="154" y="252" width="142" height="52" rx="4" fill="#111B14" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-          <text x="164" y="267" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">03 · MARCHÉ GTM</text>
+          <text x="164" y="267" fontFamily="var(--font-mono, monospace)" fontSize="8" fill="#19E639" fontWeight="600">03 · MARKET</text>
           <rect x="236" y="256" width="52" height="13" rx="2" fill="rgba(25, 230, 57, 0.15)" stroke="rgba(25, 230, 57, 0.3)" strokeWidth="0.5" />
-          <text x="262" y="265.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">PRÊT ✓</text>
-          <text x="164" y="281" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">Commercialisation</text>
-          <text x="164" y="294" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Structure Juridique &amp; Revenus</text>
+          <text x="262" y="265.5" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" fontWeight="700">READY ✓</text>
+          <text x="164" y="281" fontFamily="var(--font-heading, sans-serif)" fontSize="10" fontWeight="700" fill="#FFFFFF">Commercialization</text>
+          <text x="164" y="294" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Legal Structure &amp; Revenue</text>
           <circle cx="225" cy="252" r="3" fill="#19E639" />
           <circle cx="296" cy="270" r="3" fill="#19E639" />
         </g>
 
         {/* Feedback label */}
         <text x="312" y="246" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.5" fill="#19E639" letterSpacing="0.8">
-          MENTORAT ↺
+          MENTORING ↺
         </text>
 
         {/* ======================================================== */}
@@ -340,7 +335,7 @@ function Blueprint() {
             NAYOKAN VC
           </text>
           <text x="393" y="141" textAnchor="middle" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="#060A07" fontWeight="600">
-            Amorçage &amp; Série A
+            Seed &amp; Growth
           </text>
           <circle cx="345" cy="119" r="3.2" fill="#060A07" />
         </g>
@@ -348,9 +343,9 @@ function Blueprint() {
         {/* Output 2: Enterprise Customers */}
         <g className="bp-card">
           <rect x="345" y="174" width="96" height="52" rx="4" fill="url(#bp-grad-card)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-          <text x="353" y="189" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" fontWeight="600">ENTREPRISES</text>
-          <text x="353" y="203" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Clients Industriels</text>
-          <text x="353" y="215" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Contrats Commerciaux</text>
+          <text x="353" y="189" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" fontWeight="600">ENTERPRISES</text>
+          <text x="353" y="203" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Industrial Clients</text>
+          <text x="353" y="215" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Commercial Contracts</text>
           <circle cx="345" cy="200" r="3" fill="#19E639" />
         </g>
 
@@ -358,33 +353,33 @@ function Blueprint() {
         <g className="bp-card">
           <rect x="345" y="252" width="96" height="52" rx="4" fill="url(#bp-grad-card)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
           <text x="353" y="267" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" fontWeight="600">PRODUCTION</text>
-          <text x="353" y="281" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">Impact National</text>
-          <text x="353" y="293" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Usines &amp; Écosystème</text>
+          <text x="353" y="281" fontFamily="var(--font-heading, sans-serif)" fontSize="9.5" fontWeight="700" fill="#FFFFFF">National Impact</text>
+          <text x="353" y="293" fontFamily="var(--font-mono, monospace)" fontSize="6.8" fill="rgba(255,255,255,0.45)">Plants &amp; Ecosystem</text>
           <circle cx="345" cy="278" r="3" fill="#19E639" />
         </g>
 
         {/* ======================================================== */}
-        {/* BOTTOM DASHBOARD: REAL-TIME ARCHITECTURE & TELEMETRY     */}
+        {/* BOTTOM PANEL: PATHWAY SUMMARY (NO FIGURES WITHOUT A SOURCE) */}
         {/* ======================================================== */}
         <rect x="20" y="365" width="420" height="175" rx="5" fill="#0C130E" stroke="rgba(25, 230, 57, 0.22)" strokeWidth="0.8" />
         
         {/* Dashboard Title Header */}
         <rect x="20" y="365" width="420" height="24" rx="5" fill="rgba(25, 230, 57, 0.08)" />
         <text x="32" y="380.5" fontFamily="var(--font-mono, monospace)" fontSize="7.5" fill="#19E639" letterSpacing="1.2" fontWeight="600">
-          FIG. 02 — MONITEUR DE VALORISATION EN TEMPS RÉEL
+          FIG. 02 — FROM LAB TO MARKET
         </text>
         <circle cx="426" cy="377" r="3.2" fill="#19E639" className="bp-beacon" />
 
-        {/* 3 Telemetry Metrics */}
+        {/* 3 pathway notes: labels only, no unsourced figures */}
         {/* Metric 1 */}
         <text x="34" y="411" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255, 255, 255, 0.45)">
-          CYCLE D&apos;ACCÉLÉRATION
+          ACCELERATION CYCLE
         </text>
         <text x="34" y="432" fontFamily="var(--font-heading, sans-serif)" fontSize="16" fontWeight="800" fill="#FFFFFF">
-          16 Semaines
+          Lab → Market
         </text>
         <text x="34" y="446" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="#19E639">
-          Du labo au marché
+          Staged support
         </text>
 
         {/* Divider 1 */}
@@ -392,13 +387,13 @@ function Blueprint() {
 
         {/* Metric 2 */}
         <text x="178" y="411" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255, 255, 255, 0.45)">
-          SURVIE POST-PILOTE
+          AFTER THE PILOT
         </text>
         <text x="178" y="432" fontFamily="var(--font-heading, sans-serif)" fontSize="16" fontWeight="800" fill="#FFFFFF">
-          82.4%
+          Traction
         </text>
         <text x="178" y="446" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="#19E639">
-          Traction commerciale
+          First-revenue evidence
         </text>
 
         {/* Divider 2 */}
@@ -406,22 +401,22 @@ function Blueprint() {
 
         {/* Metric 3 */}
         <text x="318" y="411" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255, 255, 255, 0.45)">
-          ACCÈS CAPITAL NAYOKAN
+          NAYOKAN CAPITAL ACCESS
         </text>
         <text x="318" y="432" fontFamily="var(--font-heading, sans-serif)" fontSize="16" fontWeight="800" fill="#19E639">
-          100% Direct
+          Referral
         </text>
         <text x="318" y="446" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255, 255, 255, 0.5)">
-          Guichet Venture Capital
+          To Venture Capital
         </text>
 
         {/* Activity Signal Bar Monitor */}
         <line x1="32" y1="468" x2="428" y2="468" stroke="rgba(255, 255, 255, 0.08)" strokeWidth="0.8" />
         <text x="32" y="486" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="rgba(255, 255, 255, 0.5)">
-          FLUX D&apos;ACTIVITÉ EN DIRECT :
+          PIPELINE ACTIVITY
         </text>
         <text x="428" y="486" textAnchor="end" fontFamily="var(--font-mono, monospace)" fontSize="7" fill="#19E639" fontWeight="600">
-          SYNCHRONISÉ · 60 FPS
+          ILLUSTRATIVE SCHEMATIC
         </text>
 
         {/* Dynamic Activity Spectrum Equalizer */}
@@ -464,19 +459,15 @@ function Blueprint() {
   );
 }
 
+
 export default async function StartupHome() {
-  const repo = await getContentRepository();
-  const [mentors, ventures] = await Promise.all([repo.listMentors(), repo.listVentures("startup")]);
-  // Mentors and ventures are named only with their consent.
-  const confirmedMentors = onlyConfirmed(mentors, "name");
-  const confirmedVentures = onlyConfirmed(ventures, "name");
+  const settings = await (await getContentRepository()).getSiteSettings("startup");
 
   return (
     <>
       <WorldHero
         crumbs={[
           { label: "Nayokan", href: siteUrl("corporate", "/") },
-          { label: "Four worlds", href: `${siteUrl("corporate", "/")}#worlds` },
           { label: "Startup Centre" },
         ]}
         title={
@@ -493,8 +484,8 @@ export default async function StartupHome() {
             <a href="/programme" className="btn btn-ghost">
               See how it works
             </a>
-            <a href="#universities" className="btn btn-ghost">
-              Universities
+            <a href="/how-to-apply" className="btn btn-ghost">
+              How to apply
             </a>
           </>
         }
@@ -503,230 +494,76 @@ export default async function StartupHome() {
 
       <WorldLocator on={[2, 3, 4]} />
 
-      {/* Innovation in practice */}
-      <section className="sc-practice" aria-label="Innovation in practice">
-        {PRACTICE.map((f) => (
-          <figure key={f.slot} className="sc-practice-frame">
-            <MediaSlot slot={f.slot} fill variant="compact" tone="dark" sizes="(max-width: 699px) 100vw, 34vw" />
-            <figcaption>{f.label}</figcaption>
-          </figure>
-        ))}
-      </section>
-
-      {/* Commercialization pipeline */}
-      <section className="pipeline" id="pipeline">
+      {/* 1. Two ways in */}
+      <section className="cohorts-section" id="routes" aria-labelledby="routes-h">
         <div className="wrap">
-          <div className="pipeline-header">
-            <SectionHeader
-              num="§ 01 — Commercialization Pipeline"
-              title={
-                <>
-                  From idea to
-                  <br />
-                  venture — five stages.
-                </>
-              }
-              lead="Every venture the Startup Centre supports moves through this pipeline. Some ventures enter at earlier stages; others already have validated concepts requiring commercialization."
-            />
-          </div>
-          <div className="pipeline-track">
-            {PIPELINE.map((s) => (
-              <article className="pipeline-stage" key={s.num}>
-                <span className="pnum">{s.num}</span>
-                <h4>{s.title}</h4>
-                <p>{s.desc}</p>
-                <span className="ptag">{s.tag}</span>
-                <span className="pipeline-arrow">→</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+          <div className="cohorts-layout">
+            <div className="cohorts-sidebar">
+              <span className="cohorts-kicker">
+                <span className="cohorts-kicker-dot" />
+                Two routes · One application
+              </span>
+              <h2 id="routes-h">Two ways in.</h2>
+              <p>
+                {STARTUP_CENTRE_COPY.why} Both routes start with the same application: tell us
+                where you are today and the selection panel matches you to the right stage of the
+                pathway.
+              </p>
+              <a href="/how-to-apply" className="link-inline on-dark" style={{ alignSelf: "flex-start" }}>
+                How to apply <span className="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
 
-      {/* Mentors */}
-      <section className="mentors">
-        <div className="wrap">
-          <SectionHeader
-            num="§ 02 — Mentors"
-            title={
-              <>
-                Working with people
-                <br />
-                who have built.
-              </>
-            }
-            lead="Nayokan Startup Centre mentors are researchers, founders, operators and investors with lived experience in African markets."
-          />
-          {confirmedMentors.length > 0 ? (
-            <div className="mentors-grid">
-              {confirmedMentors.slice(0, 4).map((m) => (
-                <article className="mentor-card" key={m.id}>
-                  <div className="mentor-portrait">{m.initials}</div>
-                  <div className="mentor-name">{m.name}</div>
-                  <div className="mentor-role">{m.role}</div>
-                  <div className="mentor-tag">{m.expertise.join(" · ")}</div>
-                </article>
+            <div className="cohorts-grid">
+              {ROUTES.map((r) => (
+                <a className="cohort-card" key={r.tag} href="/apply">
+                  <div className="cohort-card-glow-bar" />
+                  <span className="cohort-watermark" aria-hidden="true">{r.letter}</span>
+                  <div className="cohort-card-header">
+                    <span className="cohort-badge">
+                      <span className="cohort-dot" />
+                      {r.tag}
+                    </span>
+                    <span className="cohort-track">{r.track}</span>
+                  </div>
+                  <h3 className="cohort-title">
+                    {r.lead} <em>{r.sub}</em>
+                  </h3>
+                  <p className="cohort-desc">{r.desc}</p>
+                  <div className="cohort-pills">
+                    {r.pills.map((p) => (
+                      <span className="cohort-pill" key={p}>{p}</span>
+                    ))}
+                  </div>
+                  <div className="cohort-card-footer">
+                    <span>Apply</span>
+                    <span className="arrow" aria-hidden="true">→</span>
+                  </div>
+                </a>
               ))}
             </div>
-          ) : (
-            <MentorKinds />
-          )}
-          <div style={{ textAlign: "right", marginTop: 32 }}>
-            <a href="/mentors" className="link-inline">
-              All mentors <span className="arrow">→</span>
-            </a>
           </div>
         </div>
       </section>
 
-      {/* University partnerships band */}
-      <section className="univ" id="universities">
-        <div className="wrap">
-          <div className="univ-grid">
-            <div>
-              <h2 style={{ marginTop: 16 }}>
-                A structured
-                <br />
-                path from research
-                <br />
-                to enterprise.
-              </h2>
-              <p className="univ-lede">
-                Nayokan partners with Cameroonian universities and research institutions to
-                commercialize innovation — with a shared framework for IP, revenue and long-term
-                equity stakes in resulting ventures.
-              </p>
-              <div style={{ marginTop: 32 }}>
-                <a href="/university-partnerships" className="btn btn-accent">
-                  Partner as a university <span className="arrow">→</span>
-                </a>
-              </div>
-            </div>
-            <div>
-              <span className="meta on-dark" style={{ display: "block", marginBottom: 16 }}>
-                What a partnership covers
-              </span>
-              <ul className="univ-framework">
-                {UNIVERSITY_FRAMEWORK.map((f) => (
-                  <li key={f.title}>
-                    <h3>{f.title}</h3>
-                    <p>{f.desc}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 2. The pathway, in short (defined once on /programme#pathway) */}
+      <PathwaySummary />
 
-      {/* Portfolio */}
-      <section className="portfolio">
+      {/* 3. Next cohort dates */}
+      <section className="section" id="dates" aria-label="Next cohort dates">
         <div className="wrap">
-          <SectionHeader
-            num="§ 04 — Portfolio"
-            title="Ventures in the ecosystem."
-            lead="Ventures working with the Startup Centre."
+          <CohortDates
+            actions={
+              <a href="/how-to-apply" className="btn btn-ghost">
+                How to apply <span className="arrow" aria-hidden="true">→</span>
+              </a>
+            }
           />
-          {confirmedVentures.length > 0 ? (
-            <>
-              <div className="portfolio-grid">
-                {confirmedVentures.slice(0, 6).map((v) => (
-                  <article className="port-card" key={v.id}>
-                    <div className="port-header">
-                      <div className="port-logo">{v.code}</div>
-                      {v.listingStatus === "active" && <span className="port-status">● Active</span>}
-                    </div>
-                    <h4>{v.name}</h4>
-                    <p>{v.description}</p>
-                    <div className="port-tags">
-                      <span className="port-tag">{v.sector}</span>
-                      <span className="port-tag">{v.stage}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div style={{ textAlign: "right", marginTop: 32 }}>
-                <a href="/portfolio" className="link-inline">
-                  Full portfolio <span className="arrow">→</span>
-                </a>
-              </div>
-            </>
-          ) : (
-            <PublishingNote
-              title="Portfolio coming soon."
-              actions={
-                <a href="/portfolio" className="btn btn-ghost">
-                  How the portfolio works <span className="arrow">→</span>
-                </a>
-              }
-            >
-              <p>
-                The Centre works with ventures at every stage of the pipeline, from research outputs to
-                ventures ready for Nayokan Venture Capital.
-              </p>
-            </PublishingNote>
-          )}
         </div>
       </section>
 
-      {/* Innovator CTA */}
-      <section className="apply" id="apply" style={{ background: "var(--ink)" }}>
-        <div className="wrap">
-          <div className="cta-grid">
-            <div>
-              <h2
-                className="on-dark"
-                style={{
-                  marginTop: 16,
-                  fontSize: "clamp(2.4rem, 5vw, 4.4rem)",
-                  letterSpacing: "-0.04em",
-                  lineHeight: 0.98,
-                }}
-              >
-                Have a venture
-                <br />
-                or research to
-                <br />
-                <em style={{ fontStyle: "italic", fontWeight: 500, color: "var(--green)" }}>
-                  commercialize
-                </em>
-                ?
-              </h2>
-            </div>
-            <div>
-              <p className="lead on-dark" style={{ color: "var(--muted-invert)", marginBottom: 32 }}>
-                The Startup Centre accepts innovator applications continuously. Submissions are
-                reviewed against the Nayokan pipeline and matched to the right stage.
-              </p>
-              <div className="hero-actions">
-                <a href="/apply" className="btn btn-accent">
-                  Apply as an innovator <span className="arrow">→</span>
-                </a>
-                <a href="/commercialization" className="btn btn-ghost on-dark">
-                  Read the framework
-                </a>
-              </div>
-              <div className="cta-contact">
-                <div>
-                  <span className="meta on-dark">Applications</span>
-                  <a href="/apply">Apply online →</a>
-                </div>
-                <div>
-                  <span className="meta on-dark">Cycle</span>
-                  <span>Rolling</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <RelatedStrip
-        items={[WORLD_LINKS.vti, WORLD_LINKS.vc, WORLD_LINKS.hospitality].map((w) => ({
-          ...w,
-          href: w.href.startsWith("/") ? siteUrl("corporate", w.href) : w.href,
-        }))}
-      />
+      {/* 4. Contact strip */}
+      <ContactStrip settings={settings} />
     </>
   );
 }

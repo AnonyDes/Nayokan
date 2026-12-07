@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import type { FormState } from "@/platform/forms/actions";
 import { submitStartupApplication } from "@/platform/forms/actions";
 import { trackEvent } from "@/platform/analytics";
+import { FormAttribution, HEARD_ABOUT_LABEL, HeardAboutSelect } from "@/ui/components/form-attribution";
+import { useSavedProgress } from "@/ui/components/use-saved-progress";
+import { APPLICATION_STEPS } from "./application-steps";
 
 // Startup Centre innovator application (startup-apply.html) — six steps:
 // Applicant / Institution / Innovation / Stage / Team & market / Consent.
@@ -15,7 +18,7 @@ import { trackEvent } from "@/platform/analytics";
 const IDLE: FormState = { status: "idle" };
 const fieldErr = (s: FormState, n: string) => (s.status === "error" ? s.fieldErrors[n] : undefined);
 
-const STEPS = ["Applicant", "Institution", "Innovation", "Stage", "Team & market", "Consent"];
+const STEPS = APPLICATION_STEPS.map((s) => s.title);
 
 const SECTORS = [
   "Agri-food",
@@ -29,7 +32,7 @@ const SECTORS = [
 
 const SOURCES = [
   "Original independent research",
-  "University research programme",
+  "Higher institute research programme",
   "Corporate spin-out",
   "Field-experience insight",
 ];
@@ -40,20 +43,31 @@ const DEMAND = ["No", "Pilot", "Letters of intent", "First customer", "Recurring
 
 const ROLES = ["Founder", "Researcher", "Team member"];
 
+// Consents are never saved on the device or restored.
+const NOT_SAVED = ["consentReview", "confirmAccurate", "consentContact"] as const;
+
 export function StartupApplicationForm() {
   const [step, setStep] = useState(1);
   const [state, action, pending] = useActionState(submitStartupApplication, IDLE);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const progress = useSavedProgress("nayokan:startup-application", NOT_SAVED);
+  // Edits from this visit layered over the answers saved on this device.
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const values = useMemo(() => ({ ...progress.saved, ...edits }), [progress.saved, edits]);
   const tracked = useRef(false);
+  const { clear } = progress;
 
   useEffect(() => {
     if (state.status === "success" && !tracked.current) {
       tracked.current = true;
+      clear();
       trackEvent("form_submit", { site: "startup", world: "startup", form: "innovator-application" });
     }
-  }, [state.status]);
+  }, [state.status, clear]);
 
-  const set = (name: string, v: string) => setValues((s) => ({ ...s, [name]: v }));
+  const set = (name: string, v: string) => {
+    setEdits((s) => ({ ...s, [name]: v }));
+    progress.save({ ...values, [name]: v });
+  };
   const value = (name: string) => values[name] ?? "";
   const go = (n: number) => {
     setStep(n);
@@ -119,6 +133,7 @@ export function StartupApplicationForm() {
       </div>
 
       <form className="form-block" action={action}>
+        <FormAttribution />
         {/* STEP 01 — Applicant */}
         <section hidden={step !== 1} aria-label="Step 1 — Applicant">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
@@ -153,7 +168,7 @@ export function StartupApplicationForm() {
               </select>
             </div>
           </div>
-          <Nav step={1} onNext={() => go(2)} />
+          <Nav step={1} saved={progress.enabled} onNext={() => go(2)} />
         </section>
 
         {/* STEP 02 — Institution */}
@@ -161,12 +176,12 @@ export function StartupApplicationForm() {
           <span className="meta">Step 02 · Institution</span>
           <h2 style={{ marginTop: 8 }}>Your institutional context.</h2>
           <p className="helper">
-            Are you formally affiliated with a university or institution? Any IP or supervisor
+            Are you formally affiliated with a higher institute or other institution? Any IP or supervisor
             considerations we should know about? Optional — independent innovators are welcome.
           </p>
           <div className="form-grid">
             <div className="ff">
-              <label htmlFor="sa-univ">University or institution</label>
+              <label htmlFor="sa-univ">Higher institute or other institution</label>
               <input id="sa-univ" name="university" type="text" placeholder="e.g. University of Yaoundé I" value={value("university")} onChange={(e) => set("university", e.target.value)} />
             </div>
             <div className="ff">
@@ -178,7 +193,7 @@ export function StartupApplicationForm() {
               <textarea id="sa-affil" name="affiliation" placeholder="Are you formally affiliated? Any IP or supervisor considerations?" value={value("affiliation")} onChange={(e) => set("affiliation", e.target.value)} />
             </div>
           </div>
-          <Nav step={2} onBack={() => go(1)} onNext={() => go(3)} />
+          <Nav step={2} saved={progress.enabled} onBack={() => go(1)} onNext={() => go(3)} />
         </section>
 
         {/* STEP 03 — Innovation */}
@@ -228,7 +243,7 @@ export function StartupApplicationForm() {
               </select>
             </div>
           </div>
-          <Nav step={3} onBack={() => go(2)} onNext={() => go(4)} />
+          <Nav step={3} saved={progress.enabled} onBack={() => go(2)} onNext={() => go(4)} />
         </section>
 
         {/* STEP 04 — Stage */}
@@ -264,7 +279,7 @@ export function StartupApplicationForm() {
               <textarea id="sa-proof" name="demandProof" placeholder="Pilots, letters of intent, first customers, revenue, etc." value={value("demandProof")} onChange={(e) => set("demandProof", e.target.value)} />
             </div>
           </div>
-          <Nav step={4} onBack={() => go(3)} onNext={() => go(5)} />
+          <Nav step={4} saved={progress.enabled} onBack={() => go(3)} onNext={() => go(5)} />
         </section>
 
         {/* STEP 05 — Team & market */}
@@ -289,8 +304,12 @@ export function StartupApplicationForm() {
               <label htmlFor="sa-links">Supporting material (links, deck, video — optional)</label>
               <input id="sa-links" name="links" type="text" placeholder="One or more URLs (Drive, Notion, YouTube …)" value={value("links")} onChange={(e) => set("links", e.target.value)} />
             </div>
+            <div className="ff">
+              <label htmlFor="sa-heard">{HEARD_ABOUT_LABEL}</label>
+              <HeardAboutSelect id="sa-heard" value={value("heardAbout")} onChange={(v) => set("heardAbout", v)} />
+            </div>
           </div>
-          <Nav step={5} onBack={() => go(4)} onNext={() => go(6)} />
+          <Nav step={5} saved={progress.enabled} onBack={() => go(4)} onNext={() => go(6)} />
         </section>
 
         {/* STEP 06 — Consent */}
@@ -343,7 +362,7 @@ export function StartupApplicationForm() {
   );
 }
 
-function Nav({ step, onBack, onNext }: { step: number; onBack?: () => void; onNext: () => void }) {
+function Nav({ step, saved, onBack, onNext }: { step: number; saved: boolean; onBack?: () => void; onNext: () => void }) {
   return (
     <div className="form-actions">
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
@@ -352,6 +371,7 @@ function Nav({ step, onBack, onNext }: { step: number; onBack?: () => void; onNe
             ← Previous step
           </button>
         )}
+        {saved && <span className="save-note">Your answers are saved on this device.</span>}
       </div>
       <button type="button" className="btn btn-primary" onClick={onNext}>
         Continue to Step {String(step + 1).padStart(2, "0")} <span className="arrow">→</span>

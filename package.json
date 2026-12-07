@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "images:optimize": "node scripts/optimize-illustrative.mjs",
     "images:optimize:people": "node scripts/optimize-people.mjs",
+    "images:optimize:products": "node scripts/optimize-products.mjs",
     "design-compare": "tsx scripts/design-compare.ts"
   },
   "dependencies": {

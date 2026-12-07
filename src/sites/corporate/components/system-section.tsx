@@ -81,11 +81,11 @@ export function SystemSection() {
   }, []);
 
   return (
-    <section className="system bg-ink" id="what-we-do" ref={sectionRef}>
+    <section className="system bg-ink" id="how-it-works" aria-labelledby="how-it-works-title" ref={sectionRef}>
       <div className="system-header wrap">
         <div>
-          <h2 className="on-dark" style={{ marginTop: 16 }}>
-            How the pieces fit together.
+          <h2 id="how-it-works-title" className="on-dark" style={{ marginTop: 16 }}>
+            How it works.
           </h2>
         </div>
         <p className="on-dark" style={{ color: "var(--muted-invert)", maxWidth: "44ch" }}>

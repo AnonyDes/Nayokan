@@ -106,19 +106,29 @@ export function SiteNav({
             <span className="wordmark">{homeLabel}</span>
           </a>
           <nav className="nav-links" aria-label="Primary">
-            {items.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                className={`nav-link${isActive(item) ? " active" : ""}`}
-                aria-current={isActive(item) ? "page" : undefined}
-                data-world-transition={transitionFor(item)}
-                onClick={(e) => handlePreviewClick(e, item.href)}
-              >
-                {item.label}
-                {item.crossSite ? " ↗" : ""}
-              </a>
-            ))}
+            {items.map((item) =>
+              item.children?.length ? (
+                <NavDropdown
+                  key={item.id}
+                  item={item}
+                  active={isActive(item) || item.children.some(isActive)}
+                  isActive={isActive}
+                  transitionFor={transitionFor}
+                />
+              ) : (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`nav-link${isActive(item) ? " active" : ""}`}
+                  aria-current={isActive(item) ? "page" : undefined}
+                  data-world-transition={transitionFor(item)}
+                  onClick={(e) => handlePreviewClick(e, item.href)}
+                >
+                  {item.label}
+                  {item.crossSite ? " ↗" : ""}
+                </a>
+              ),
+            )}
           </nav>
           <div className="nav-actions">
             {cta && (
@@ -156,19 +166,39 @@ export function SiteNav({
       >
         <nav className="nav-mobile-links" aria-label="Primary — mobile">
           {items.map((item, i) => (
-            <a
-              key={item.id}
-              href={item.href}
-              aria-current={isActive(item) ? "page" : undefined}
-              data-world-transition={transitionFor(item)}
-              onClick={(e) => handlePreviewClick(e, item.href)}
-            >
-              <span>
-                {item.label}
-                {item.crossSite ? " ↗" : ""}
-              </span>
-              <span className="meta">{String(i + 1).padStart(2, "0")}</span>
-            </a>
+            <div key={item.id}>
+              <a
+                href={item.href}
+                aria-current={isActive(item) ? "page" : undefined}
+                data-world-transition={transitionFor(item)}
+                onClick={(e) => handlePreviewClick(e, item.href)}
+              >
+                <span>
+                  {item.label}
+                  {item.crossSite ? " ↗" : ""}
+                </span>
+                <span className="meta">{String(i + 1).padStart(2, "0")}</span>
+              </a>
+              {item.children?.length ? (
+                <ul className="nav-mobile-sub">
+                  {item.children.map((child) => (
+                    <li key={child.id}>
+                      <a
+                        href={child.href}
+                        aria-current={isActive(child) ? "page" : undefined}
+                        data-world-transition={transitionFor(child)}
+                        onClick={(e) => handlePreviewClick(e, child.href)}
+                      >
+                        <span>
+                          {child.label}
+                          {child.crossSite ? " ↗" : ""}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ))}
         </nav>
         {cta && (
@@ -194,7 +224,7 @@ export function SiteNav({
               { label: "Startup Centre ↗", href: siteUrl("startup", "/"), active: siteId === "startup" },
               { label: "Venture Capital", href: siteUrl("corporate", "/venture-capital"), active: false },
               { label: "Hospitality", href: siteUrl("corporate", "/hospitality"), active: false },
-              { label: "Impact", href: siteUrl("corporate", "/impact"), active: false },
+              { label: "Contact", href: siteUrl("corporate", "/contact"), active: false },
             ].map((eco) => (
               <a
                 key={eco.label}
@@ -225,6 +255,76 @@ export function SiteNav({
         </div>
       </aside>
     </>
+  );
+}
+
+/** Desktop dropdown for a nav item with children (e.g. corporate "Services").
+ *  Shown on hover via CSS; click/Enter toggles it (aria-expanded); Escape and outside clicks close it. */
+function NavDropdown({
+  item,
+  active,
+  isActive,
+  transitionFor,
+}: {
+  item: NavItem;
+  active: boolean;
+  isActive: (i: NavItem) => boolean;
+  transitionFor: (i: NavItem) => "vti" | "startup" | undefined;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const id = `nav-dd-${item.id}`;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className={`nav-dropdown${open ? " open" : ""}`} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        className={`nav-link nav-dropdown-toggle${active ? " active" : ""}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {item.label}
+        <span className="nav-dropdown-caret" aria-hidden="true">▾</span>
+      </button>
+      <ul id={id} className="nav-dropdown-menu">
+        {item.children!.map((child) => (
+          <li key={child.id}>
+            <a
+              href={child.href}
+              aria-current={isActive(child) ? "page" : undefined}
+              data-world-transition={transitionFor(child)}
+              onClick={(e) => {
+                setOpen(false);
+                handlePreviewClick(e, child.href);
+              }}
+            >
+              {child.label}
+              {child.crossSite ? " ↗" : ""}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

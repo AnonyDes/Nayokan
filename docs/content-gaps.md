@@ -60,3 +60,13 @@ Nothing below may be presented publicly as fact until confirmed. Until then the 
 - Their hero images reuse existing illustrations (`programme-<slug>` convention), with alt text that identifies them as such.
 - Waiting on the client: final titles (the manufacturing title is provisional), what NAMACS stands for, approved Nayokan–Gloway relationship wording, whether the MINEFOP / MINPMEESA accreditation lines and the FDA-preparation paragraph may be public, programme logistics, and real photography.
 - `scripts/vti-programmes-update.sql` mirrors the two records for Supabase. It is not applied: production renders the fixtures, and publishing in Supabase needs client approval.
+
+## Products (NAMACS and Agri Business), added 7 Dec 2026
+
+Pages: `/products`, `/products/namacs`, `/products/agri-business`. Copy is in `src/sites/corporate/products.ts`; photos and clips were supplied by Nayokan on 25 Nov 2026 (originals: `art-source/products`; encoding: `scripts/encode-product-videos.sh`). The copy describes only what the footage shows. Waiting on the client:
+- What NAMACS stands for, and whether "brick production centre" is the official description.
+- Brick specification: dimensions, weight, compressive strength, whether "compressed earth brick bound with cement" is correct.
+- Prices, minimum order, output per day, delivery or collection, and the centre's address and opening hours.
+- Agri Business: the names of the four products shown (the leaf-wrapped speciality, the "prepared foods" bag, and whether the greens are ndolé), pack sizes, prices, where to buy, and any certifications.
+- Who handles product orders (product enquiries currently arrive through the general enquiry form as "Product order or enquiry").
+- Whether the team clip (`namacs-team`, with sound) is approved for public use, and consent from the people shown.

@@ -7,7 +7,7 @@ import { MediaSlot } from "@/ui/components/media-slot";
 import type { ImageSlotId } from "@/ui/media/image-briefs";
 import { trackEvent } from "@/platform/analytics";
 
-// Insights: a publication, not a feed. One featured story, two secondary stories,
+// News: a publication, not a feed. One featured story, two secondary stories,
 // and an immersive horizontal TikTok/Story reel for all remaining articles.
 
 const FILTERS = ["All", "Innovation", "Entrepreneurship", "Skills", "Development", "Markets", "Nayokan Updates"];
@@ -22,7 +22,7 @@ const WORLD_LABEL: Record<Article["world"], string> = {
 
 // Rich image slots mapped to give each article a distinct, authentic cover photo
 const ARTICLE_SLOTS: Record<string, ImageSlotId> = {
-  "commercializing-university-research-central-africa": "startup-commercialization",
+  "commercializing-higher-institute-research-central-africa": "startup-commercialization",
   "why-vocational-training-must-precede-innovation": "programme-vti",
   "cluster-formation-practical-guide-graduates": "article-default",
   "building-demand-cameroonian-products-beyond-cameroon": "world-vc",
@@ -102,7 +102,7 @@ export function ArticleGrid({ articles }: { articles: Article[] }) {
     <section className="ins">
       <div className="wrap">
         {featured && (
-          <a href={`/insights/${featured.slug}`} className="ins-featured">
+          <a href={`/news/${featured.slug}`} className="ins-featured">
             <div className="ins-featured-media">
               <Cover article={featured} sizes="(max-width: 899px) 100vw, 60vw" />
             </div>
@@ -128,7 +128,7 @@ export function ArticleGrid({ articles }: { articles: Article[] }) {
               aria-pressed={filter === f}
               onClick={() => {
                 setFilter(f);
-                trackEvent("filter", { site: "corporate", world: "corporate", list: "insights", value: f });
+                trackEvent("filter", { site: "corporate", world: "corporate", list: "news", value: f });
               }}
             >
               {f}
@@ -139,7 +139,7 @@ export function ArticleGrid({ articles }: { articles: Article[] }) {
         {secondary.length > 0 && (
           <div className="ins-secondary">
             {secondary.map((a) => (
-              <a key={a.id} href={`/insights/${a.slug}`} className="ins-card ins-card--large">
+              <a key={a.id} href={`/news/${a.slug}`} className="ins-card ins-card--large">
                 <div className="ins-card-media">
                   <Cover article={a} sizes="(max-width: 899px) 100vw, 50vw" />
                 </div>
@@ -159,7 +159,7 @@ export function ArticleGrid({ articles }: { articles: Article[] }) {
           <div className="tiktok-reel-section">
             <div className="tiktok-reel-header">
               <div className="tiktok-reel-title-wrap">
-                <span className="tiktok-reel-eyebrow">Horizontal Reel · Insights</span>
+                <span className="tiktok-reel-eyebrow">Horizontal Reel · News</span>
                 <h3 className="tiktok-reel-heading">Explore all articles</h3>
               </div>
               <div className="tiktok-reel-controls">
@@ -190,7 +190,7 @@ export function ArticleGrid({ articles }: { articles: Article[] }) {
             <div ref={trackRef} className="tiktok-reel-track" onScroll={handleScroll}>
               {reelArticles.map((a, i) => (
                 <div key={a.id} className="tiktok-slide">
-                  <a href={`/insights/${a.slug}`} className="tiktok-card">
+                  <a href={`/news/${a.slug}`} className="tiktok-card">
                     {/* Cover photo BEFORE the title */}
                     <div className="tiktok-card-media">
                       <MediaSlot

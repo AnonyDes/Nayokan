@@ -1,17 +1,48 @@
 import type { Metadata } from "next";
 import { canonical } from "@/platform/seo/site-metadata";
-import { siteUrl } from "@/platform/sites/registry";
 import { getContentRepository } from "@/platform/content";
+import type { Programme } from "@/platform/content/types";
 import { ApplicationForm, type ProgrammeOption } from "@/ui/components/application-form";
 import { SubHero } from "@/ui/components/heroes";
 import { programmeStatus } from "@/ui/components/programme-card";
+import { VtiFormSection } from "@/sites/vti/components/form-section";
 
 export const metadata: Metadata = {
   title: "Apply",
   description:
-    "Apply to a Nayokan VTI programme once its intake is open, or register your interest with the VTI team.",
+    "Apply to a Nayokan VTI programme when its intake is open, or register your interest and join the waitlist.",
   alternates: canonical("/apply"),
 };
+
+// Apply (structure proposal): the application form when a programme is open;
+// otherwise "Not currently open" with the interest/waitlist form at #form.
+// This is the site's only interest form (the Contact page has the enquiry form).
+function InterestSection({ programmes }: { programmes: Programme[] }) {
+  return (
+    <VtiFormSection
+      variant="interest"
+      title={
+        <>
+          Register your <em>interest.</em>
+        </>
+      }
+      lede="Choose a programme and leave your contact details so the VTI team can follow up when applications open."
+      programmes={programmes.map((p) => p.name)}
+      aside={
+        <>
+          <div>
+            <span className="meta on-dark">Questions</span>
+            <a href="/contact">Contact the VTI team</a>
+          </div>
+          <div>
+            <span className="meta on-dark">Location</span>
+            <span>Yaoundé · Cameroon</span>
+          </div>
+        </>
+      }
+    />
+  );
+}
 
 export default async function VtiApply({
   searchParams,
@@ -25,26 +56,27 @@ export default async function VtiApply({
   // Only programmes that are genuinely accepting applications are offered.
   // Option values are slugs: the submit action resolves them to a record.
   const open = programmes.filter((p) => p.applicationOpen && programmeStatus(p).open);
+  const waitlisted = programmes.filter((p) => !open.includes(p));
 
   if (open.length === 0) {
     return (
       <>
         <SubHero
-          crumbs={[
-            { label: "Nayokan", href: siteUrl("corporate", "/") },
-            { label: "VTI", href: "/" },
-            { label: "Apply" },
-          ]}
           title={
             <>
-              Applications are <em>not open yet</em>.
+              Applications are <em>not currently open</em>.
             </>
           }
-          lede="Leave your contact details so the VTI team can follow up when applications open."
+          lede="Register your interest below and the VTI team will follow up when applications open."
           actions={
-            <a href="/#apply" className="btn btn-primary">
-              Register interest <span className="arrow" aria-hidden="true">→</span>
-            </a>
+            <>
+              <a href="#form" className="btn btn-primary">
+                Register interest <span className="arrow" aria-hidden="true">→</span>
+              </a>
+              <a href="/how-to-join" className="btn btn-ghost">
+                How to join
+              </a>
+            </>
           }
         />
         <section className="section">
@@ -62,6 +94,7 @@ export default async function VtiApply({
             </ul>
           </div>
         </section>
+        <InterestSection programmes={programmes} />
       </>
     );
   }
@@ -74,14 +107,18 @@ export default async function VtiApply({
   const selected = open.find((p) => p.slug === programme) ?? open[0];
 
   return (
-    <ApplicationForm
-      site="vti"
-      world="vti"
-      successHref="/apply/success"
-      homeLabel="VTI"
-      programmesHref="/programmes"
-      programmeOptions={options}
-      defaultProgramme={selected.slug}
-    />
+    <>
+      <ApplicationForm
+        site="vti"
+        world="vti"
+        successHref="/apply/success"
+        homeLabel="VTI"
+        programmesHref="/programmes"
+        programmeOptions={options}
+        defaultProgramme={selected.slug}
+      />
+      {/* Programmes not yet open keep their waitlist on this page. */}
+      {waitlisted.length > 0 && <InterestSection programmes={waitlisted} />}
+    </>
   );
 }

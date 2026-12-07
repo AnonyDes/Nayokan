@@ -3,14 +3,17 @@ import { canonical } from "@/platform/seo/site-metadata";
 import { getContentRepository } from "@/platform/content";
 import { EditorialHero } from "@/ui/components/editorial-hero";
 import { SectionHeader } from "@/ui/components/section-header";
-import { CtaBand } from "@/ui/components/strips";
 import { onlyConfirmed } from "@/platform/content/governance";
+import type { Partner } from "@/platform/content/types";
 import { MediaSlot } from "@/ui/components/media-slot";
+import { ImpactMeasureNote } from "@/ui/components/impact-measure-note";
+import { PublishingNote } from "@/ui/components/publishing-note";
+import { BigMetric, isPublished, type PublishedMetric } from "@/sites/corporate/components/metrics";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Nayokan is a Cameroonian development institution — the people, the story, the mission and the governance behind our four worlds.",
+    "Nayokan is a Cameroonian development institution: our mission and values, leadership, timeline, how we measure impact, and our partners.",
   alternates: canonical("/about"),
 };
 
@@ -47,7 +50,7 @@ const VALUES = [
     num: "05",
     lead: "Partnership",
     sub: "over paternalism.",
-    desc: "We work with universities, ministries and communities as equals. Local knowledge is the starting point, not a footnote.",
+    desc: "We work with higher institutes, ministries and communities as equals. Local knowledge is the starting point, not a footnote.",
     tag: "Equality & Respect",
   },
   {
@@ -69,10 +72,40 @@ const TIMELINE: { year?: string; title: string; desc: string }[] = [
   { year: "2026", title: "Ecosystem consolidation.", desc: "Venture Capital and Hospitality are structured as full divisions, and the Nayokan digital ecosystem launches with this website." },
 ];
 
+// How a figure reaches the impact section. Process, not claims.
+const EVIDENCE_STEPS = [
+  { num: "01", title: "Recorded", desc: "Each division records its own activity: cohorts, ventures, investments and stays." },
+  { num: "02", title: "Reconciled", desc: "Figures are checked against source records, such as registers, agreements and accounts." },
+  { num: "03", title: "Reviewed", desc: "An editorial and governance review confirms the figure and how it is described." },
+  { num: "04", title: "Published", desc: "Only then does the number appear here, with the division that reports it." },
+];
+
+const CORE_METRIC_SUBS = ["Vocational training", "Programmes", "Enterprises", "Partnerships"];
+
+// How Nayokan works with each kind of partner. Named partners appear only
+// once a partnership is confirmed (governance.ts); until then this section
+// describes the relationships Nayokan builds, never who it has them with.
+const PARTNER_KINDS: { category: Partner["category"]; label: string; desc: string }[] = [
+  { category: "university", label: "Higher Institutes & research", desc: "Help students and researchers turn ideas into products." },
+  { category: "government", label: "Ministries & public sector", desc: "Align training with national skills priorities." },
+  { category: "development", label: "Development partners", desc: "Design, fund and evaluate programmes together." },
+  { category: "corporate", label: "Businesses", desc: "Offer work placements, help businesses reach customers and invest together." },
+];
+
 export default async function About() {
   const repo = await getContentRepository();
+  const [people, coreMetrics, partners] = await Promise.all([
+    repo.listPeople("corporate", "leadership"),
+    repo.listMetrics({ keys: ["m-people-trained", "m-programmes", "m-enterprises", "m-partners"] }),
+    repo.listPartners("corporate", "partners-wall"),
+  ]);
   // Only people Nayokan has confirmed by name are published.
-  const leaders = onlyConfirmed(await repo.listPeople("corporate", "leadership"), "name");
+  const leaders = onlyConfirmed(people, "name");
+  const confirmedPartners = onlyConfirmed(partners, "name").slice(0, 8);
+  // Only verified figures are drawn; unverified measures get no empty tile.
+  const verifiedMetrics = coreMetrics
+    .map((metric, i) => ({ metric, sub: CORE_METRIC_SUBS[i] }))
+    .filter((entry): entry is { metric: PublishedMetric; sub: string } => isPublished(entry.metric));
 
   return (
     <>
@@ -173,36 +206,11 @@ export default async function About() {
         </div>
       </section>
 
-      {/* TIMELINE */}
-      <section className="timeline">
-        <div className="wrap">
-          <SectionHeader
-            num="§ 03 — Story"
-            title="A working timeline."
-            lead="Nayokan is a young institution with long-term intent."
-            onDark
-          />
-          <div className="timeline-track">
-            {TIMELINE.map((t, i) => (
-              <div className="timeline-item" key={t.title}>
-                <span className={`timeline-year${t.year ? "" : " is-phase"}`}>
-                  {t.year ?? `Phase ${String(i + 1).padStart(2, "0")}`}
-                </span>
-                <div className="timeline-body">
-                  <h4>{t.title}</h4>
-                  <p>{t.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* LEADERSHIP */}
       <section className="leadership">
         <div className="wrap">
           <SectionHeader
-            num="§ 04 — Leadership"
+            num="§ 03 — Leadership"
             title="The people leading Nayokan."
             lead="The people leading and advising Nayokan. Division leads are introduced here as each appointment is announced."
           />
@@ -234,20 +242,127 @@ export default async function About() {
         </div>
       </section>
 
-      <CtaBand
-        sec="§ 05 — Engage"
-        title={
-          <>
-            Partner with
-            <br />a serious
-            <br />
-            <em>institution.</em>
-          </>
-        }
-        lede="Development organizations, universities, corporates, government and investors — Nayokan is designed for long-term institutional partnership."
-        primary={{ label: "Contact us", href: "/contact" }}
-        secondary={{ label: "See what we do", href: "/what-we-do" }}
-      />
+      {/* TIMELINE */}
+      <section className="timeline">
+        <div className="wrap">
+          <SectionHeader
+            num="§ 04 — Story"
+            title="A working timeline."
+            lead="Nayokan is a young institution with long-term intent."
+            onDark
+          />
+          <div className="timeline-track">
+            {TIMELINE.map((t, i) => (
+              <div className="timeline-item" key={t.title}>
+                <span className={`timeline-year${t.year ? "" : " is-phase"}`}>
+                  {t.year ?? `Phase ${String(i + 1).padStart(2, "0")}`}
+                </span>
+                <div className="timeline-body">
+                  <h4>{t.title}</h4>
+                  <p>{t.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* OUR IMPACT: how we measure it, and verified figures once they exist */}
+      <section className="big-metrics" id="impact" aria-labelledby="impact-title">
+        <div className="wrap">
+          <SectionHeader
+            num="§ 05 — Our impact"
+            title={<span id="impact-title">Our impact.</span>}
+            lead="Four core measures across the ecosystem. Figures appear only once verified, never estimated."
+          />
+          {verifiedMetrics.length > 0 ? (
+            <div className="big-metrics-grid">
+              {verifiedMetrics.map(({ metric, sub }, i) => (
+                <BigMetric key={metric.id} metric={metric} index={i} sub={sub} />
+              ))}
+            </div>
+          ) : (
+            <ImpactMeasureNote>
+              <p>The measures we will report on: {coreMetrics.map((m) => m.label).join(", ")}.</p>
+            </ImpactMeasureNote>
+          )}
+        </div>
+      </section>
+
+      <section className="section bg-ink impact-process" aria-labelledby="impact-steps-title">
+        <div className="wrap">
+          <SectionHeader
+            num="§ 06 — Verification framework"
+            onDark
+            title={
+              <span id="impact-steps-title">
+                Four steps
+                <br />
+                before a number.
+              </span>
+            }
+            lead="The same standard applies to every figure on every Nayokan site, from a cohort count to capital deployed."
+          />
+          <ol className="impact-steps">
+            {EVIDENCE_STEPS.map((step) => (
+              <li key={step.num}>
+                <span>{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+          <PublishingNote
+            onDark
+            eyebrow="Reports"
+            title="Annual reports and evaluations."
+            actions={
+              <a href="/contact" className="btn btn-ghost on-dark">
+                Request information <span className="arrow">→</span>
+              </a>
+            }
+          />
+        </div>
+      </section>
+
+      {/* PARTNERS */}
+      <section className="partners section-tight" id="partners">
+        <div className="wrap">
+          <div className="partners-inner">
+            <div className="partners-head">
+              <h2>Work with Nayokan.</h2>
+              <p className="lead">
+                Higher institutes, government, development organisations and businesses can partner with us.
+              </p>
+            </div>
+            <div className="partners-body">
+              {confirmedPartners.length > 0 ? (
+                <div className="partners-grid" aria-label="Partner wordmarks">
+                  {confirmedPartners.map((p) => (
+                    <div className="partner-cell" key={p.id}>
+                      {p.name}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul className="partner-kinds" aria-label="How Nayokan works with partners">
+                  {PARTNER_KINDS.map((k) => (
+                    <li key={k.category}>
+                      <h3>{k.label}</h3>
+                      <p>{k.desc}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="partners-foot">
+                <a href="/partners" className="link-inline">
+                  Partners <span className="arrow">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

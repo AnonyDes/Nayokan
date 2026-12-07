@@ -11,6 +11,7 @@ import {
   vcPartnerSchema,
 } from "./schemas";
 import type { z } from "zod";
+import { appendLines, attributionLines, sourcePageParam, type Attribution } from "./attribution";
 
 // Form submission states matching the designed form states: default / focus /
 // filled / validation error / submitting / success / failure.
@@ -64,6 +65,12 @@ async function context() {
   return { site, ip };
 }
 
+// Interim (W-05): the RPCs have no attribution columns, so source page,
+// campaign and "heard about us" are appended as labelled lines to a
+// free-text parameter (p_message / p_plans). No new RPC parameters.
+const withAttribution = (text: string | null | undefined, site: string | null, a: Attribution) =>
+  appendLines(text, attributionLines({ ...a, site }));
+
 export async function submitEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = enquirySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error) };
@@ -74,8 +81,8 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
     p_name: parsed.data.name,
     p_email: parsed.data.email,
     p_organization: parsed.data.organization,
-    p_message: parsed.data.message,
-    p_source_page: "contact",
+    p_message: withAttribution(parsed.data.message, site, parsed.data),
+    p_source_page: sourcePageParam(parsed.data.sourcePage, "contact"),
     p_ip: ip,
   });
 }
@@ -90,10 +97,12 @@ export async function submitVcPartnerEnquiry(_prev: FormState, formData: FormDat
     p_name: parsed.data.contactName || parsed.data.organization,
     p_email: parsed.data.email || "not-provided@invalid.local",
     p_organization: parsed.data.organization,
-    p_message: [parsed.data.category, parsed.data.role, parsed.data.country, parsed.data.message]
-      .filter(Boolean)
-      .join(" · "),
-    p_source_page: "venture-capital/partner",
+    p_message: withAttribution(
+      [parsed.data.category, parsed.data.role, parsed.data.country, parsed.data.message].filter(Boolean).join(" · "),
+      site,
+      parsed.data,
+    ),
+    p_source_page: sourcePageParam(parsed.data.sourcePage, "venture-capital/partner"),
     p_ip: ip,
   });
 }
@@ -108,8 +117,12 @@ export async function submitVcEnquiry(_prev: FormState, formData: FormData): Pro
     p_name: parsed.data.organization,
     p_email: parsed.data.email,
     p_organization: parsed.data.organization,
-    p_message: [parsed.data.category, parsed.data.message].filter(Boolean).join(" · "),
-    p_source_page: "venture-capital",
+    p_message: withAttribution(
+      [parsed.data.category, parsed.data.message].filter(Boolean).join(" · "),
+      site,
+      parsed.data,
+    ),
+    p_source_page: sourcePageParam(parsed.data.sourcePage, "venture-capital"),
     p_ip: ip,
   });
 }
@@ -123,15 +136,19 @@ export async function submitBookingEnquiry(_prev: FormState, formData: FormData)
     p_category: "hospitality",
     p_name: parsed.data.email,
     p_email: parsed.data.email,
-    p_message: [
-      `Property: ${parsed.data.property}`,
-      `Guests: ${parsed.data.guests}`,
-      `Dates: ${parsed.data.arrival} → ${parsed.data.departure}`,
-      parsed.data.purpose,
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    p_source_page: "hospitality",
+    p_message: withAttribution(
+      [
+        `Property: ${parsed.data.property}`,
+        `Guests: ${parsed.data.guests}`,
+        `Dates: ${parsed.data.arrival} → ${parsed.data.departure}`,
+        parsed.data.purpose,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      site,
+      parsed.data,
+    ),
+    p_source_page: sourcePageParam(parsed.data.sourcePage, "hospitality"),
     p_ip: ip,
   });
 }
@@ -155,9 +172,11 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
     p_education_level: parsed.data.education,
     p_occupation: parsed.data.occupation,
     p_motivation: parsed.data.motivation,
-    p_plans: [parsed.data.cluster && `Cluster: ${parsed.data.cluster}`, parsed.data.plans]
-      .filter(Boolean)
-      .join(" · "),
+    p_plans: withAttribution(
+      [parsed.data.cluster && `Cluster: ${parsed.data.cluster}`, parsed.data.plans].filter(Boolean).join(" · "),
+      site,
+      parsed.data,
+    ),
     p_consents: {
       accuracy: parsed.data.confirmAccurate,
       contact: parsed.data.consentContact,
@@ -193,12 +212,16 @@ export async function submitStartupApplication(_prev: FormState, formData: FormD
     p_phone: d.phone,
     p_city_region: d.region,
     p_occupation: [d.role, d.university, d.department, d.affiliation].filter(Boolean).join(" · "),
-    p_motivation: [`Venture: ${d.ventureName}`, `Problem: ${d.problem}`, `Solution: ${d.solution}`, `Sector: ${d.sector}`, d.source && `Source: ${d.source}`, d.summary]
+    p_motivation: [`Venture: ${d.ventureName}`, `Problem: ${d.problem}`, `Solution: ${d.solution}`, `Sector: ${d.sector}`, d.source && `Innovation source: ${d.source}`, d.summary]
       .filter(Boolean)
       .join("\n"),
-    p_plans: [`Stage: ${d.stage}`, d.demand && `Demand: ${d.demand}`, d.demandProof && `Proof: ${d.demandProof}`, d.teamSize && `Team: ${d.teamSize}`, d.market && `Market: ${d.market}`, d.links && `Links: ${d.links}`]
-      .filter(Boolean)
-      .join("\n"),
+    p_plans: withAttribution(
+      [`Stage: ${d.stage}`, d.demand && `Demand: ${d.demand}`, d.demandProof && `Proof: ${d.demandProof}`, d.teamSize && `Team: ${d.teamSize}`, d.market && `Market: ${d.market}`, d.links && `Links: ${d.links}`]
+        .filter(Boolean)
+        .join("\n"),
+      site ?? "startup",
+      d,
+    ),
     p_consents: {
       review: d.consentReview,
       accurate: d.confirmAccurate,

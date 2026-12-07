@@ -7,7 +7,7 @@ import { onlyConfirmed } from "@/platform/content/governance";
 export const metadata: Metadata = {
   title: "Partners",
   description:
-    "Nayokan institutional partnerships — universities, ministries, development partners, corporates.",
+    "Nayokan institutional partnerships — higher institutes, ministries, development partners, corporates.",
   alternates: canonical("/partners"),
 };
 
@@ -77,7 +77,7 @@ const WAYS = [
 ];
 
 const WALLS = [
-  { num: "01", heading: "Universities & research", desc: "Academic and research institutions collaborating on commercialization pathways.", category: "university", approach: "Research commercialization with the Startup Centre, student innovation, and a shared framework for IP and revenue in resulting ventures." },
+  { num: "01", heading: "Higher Institutes & research", desc: "Academic and research institutions collaborating on commercialization pathways.", category: "university", approach: "Research commercialization with the Startup Centre, student innovation, and a shared framework for IP and revenue in resulting ventures." },
   { num: "02", heading: "Ministries & public sector", desc: "Ministries and public bodies supporting productive-sector development.", category: "government", approach: "Vocational standards and recognition for VTI programmes, enterprise policy, and alignment with national skills priorities." },
   { num: "03", heading: "Development partners", desc: "Development finance institutions, foundations and multilaterals.", category: "development", approach: "Programme co-design and funding across the four worlds, with reporting built on verified evidence." },
   { num: "04", heading: "Corporate & private sector", desc: "Corporates partnering on distribution, market access and co-investment.", category: "corporate", approach: "Industry placements for VTI graduates, market access for cluster enterprises, and co-investment alongside Nayokan VC." },

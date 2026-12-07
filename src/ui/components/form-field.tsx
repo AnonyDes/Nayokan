@@ -26,7 +26,7 @@ export function Field({
     <div className={`ff${error ? " err" : ""} ${className}`.trim()}>
       <label htmlFor={htmlFor}>
         {label}
-        {optional && <span style={{ textTransform: "none", color: "var(--muted)" }}> (optional)</span>}
+        {optional && <span className="ff-optional"> (optional)</span>}
         {required && <span className="req"> *</span>}
       </label>
       {children}

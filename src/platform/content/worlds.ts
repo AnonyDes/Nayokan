@@ -59,7 +59,7 @@ export const STARTUP_CENTRE_COPY = {
   why:
     "The Centre helps you find out whether your idea solves a problem people will pay to fix.",
   audience:
-    "Researchers, students, independent innovators, early-stage founders, universities and companies seeking innovation partners.",
+    "Researchers, students, independent innovators, early-stage founders, higher institutes and companies seeking innovation partners.",
   systemFit:
     "The Centre helps teams get ready to sell. Businesses ready to grow can explore investment through Nayokan Venture Capital.",
   stages: "Stages 02–04 · Make products, find customers, test ideas",

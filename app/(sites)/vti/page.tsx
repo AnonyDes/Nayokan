@@ -2,42 +2,47 @@ import type { Metadata } from "next";
 import { canonical } from "@/platform/seo/site-metadata";
 import { siteUrl } from "@/platform/sites/registry";
 import { getContentRepository } from "@/platform/content";
-import { WorldHero, WorldLocator } from "@/ui/components/heroes";
+import { WorldHero } from "@/ui/components/heroes";
 import { SectionHeader } from "@/ui/components/section-header";
-import { MediaSlot } from "@/ui/components/media-slot";
 import { ProgrammeCard, programmeStatus } from "@/ui/components/programme-card";
-import { RelatedStrip } from "@/ui/components/strips";
-import { VtiEnquiryForm } from "@/sites/vti/components/forms";
+import { ContactStrip } from "@/ui/components/contact-details";
+import { JOIN_STEPS, VTI_INTEREST_HREF } from "@/sites/vti/lib/programme-sections";
 
 export const metadata: Metadata = {
   title: "Vocational Training Institute",
   description:
-    "Nayokan Vocational Training Institute — practical skills, certification and entrepreneurial clusters for young Cameroonians.",
+    "Nayokan Vocational Training Institute in Yaoundé, Cameroon: practical skills training, the programmes open or opening, and how to join.",
   alternates: canonical("/"),
 };
 
-const FEATURES = [
-  { num: "01", title: "Learn by doing", desc: "Practise making or processing products and see how they reach customers." },
-  { num: "02", title: "Check quality at every step", desc: "Learn to check materials, equipment and finished work." },
-  { num: "03", title: "Use digital tools", desc: "Use technology as part of the work you learn to do." },
-  { num: "04", title: "Build a business", desc: "Explore support for your business idea at Nayokan’s Startup Centre." },
-];
-
+// Overview (structure proposal, docs/architecture/ia-proposal.md):
+// 1. Hero · 2. Programmes with status and dates · 3. How to join, in short ·
+// 4. Location and facilities · 5. Contact strip.
+// The interest form lives on /apply; clusters and the approach live on /about.
 export default async function VtiHome() {
   const repo = await getContentRepository();
-  const [programmes, clusters] = await Promise.all([
+  const [programmes, clusters, settings] = await Promise.all([
     repo.listProgrammes({ site: "vti" }),
     repo.listClusters(),
+    repo.getSiteSettings("vti"),
   ]);
 
-  const openCount = programmes.filter((p) => programmeStatus(p).open).length;
+  const statuses = programmes.map((p) => programmeStatus(p));
+  const openCount = statuses.filter((s) => s.open).length;
+  const openingCount = statuses.filter((s) => s.kind === "opening").length;
+  // Hero stat: open programmes first, then confirmed upcoming openings, else the waitlist.
+  const intakeStat =
+    openCount > 0
+      ? { label: "Open now", count: openCount }
+      : openingCount > 0
+        ? { label: "Opening", count: openingCount }
+        : { label: "Waitlist", count: statuses.filter((s) => s.kind === "waitlist").length };
 
   return (
     <>
       <WorldHero
         crumbs={[
           { label: "Nayokan", href: siteUrl("corporate", "/") },
-          { label: "Four worlds", href: `${siteUrl("corporate", "/")}#worlds` },
           { label: "Vocational Training Institute" },
         ]}
         title={
@@ -55,7 +60,7 @@ export default async function VtiHome() {
             <a href="#programmes" className="btn btn-primary">
               View training programmes <span className="arrow" aria-hidden="true">→</span>
             </a>
-            <a href="/apply" className="btn btn-ghost">
+            <a href="/how-to-join" className="btn btn-ghost">
               How to join
             </a>
           </>
@@ -75,8 +80,8 @@ export default async function VtiHome() {
                 <div className="num">{String(programmes.length).padStart(2, "0")}</div>
               </div>
               <div className="world-hero-stat">
-                <span className="meta">{openCount > 0 ? "Open now" : "In development"}</span>
-                <div className="num">{String(openCount > 0 ? openCount : programmes.length).padStart(2, "0")}</div>
+                <span className="meta">{intakeStat.label}</span>
+                <div className="num">{String(intakeStat.count).padStart(2, "0")}</div>
               </div>
               <div className="world-hero-stat">
                 <span className="meta">Clusters</span>
@@ -87,68 +92,16 @@ export default async function VtiHome() {
         }
       />
 
-      <WorldLocator on={[1, 2]} />
-
-      <section className="vti-strip">
-        <div className="vti-strip-inner">
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/photos/nayokan-08.jpg" alt="Trainees in a session at the Nayokan VTI computer lab, Yaoundé." />
-            <figcaption>001 · Computer lab session</figcaption>
-          </figure>
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/photos/nayokan-01.jpg" alt="Trainees at their workstations with Nayokan staff at the front of the room." />
-            <figcaption>002 · At the workstations</figcaption>
-          </figure>
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/photos/nayokan-05.jpg" alt="Nayokan leadership and staff in the VTI computer lab." />
-            <figcaption>003 · Nayokan leadership at the lab</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="feature">
-        <div className="wrap">
-          <SectionHeader
-            num="§ 01 — Approach"
-            title="What you’ll learn."
-            lead="Build skills you can use at work or in a business of your own."
-          />
-          <div className="feature-grid">
-            <div className="feature-body">
-              <ul className="feature-list">
-                {FEATURES.map((f) => (
-                  <li key={f.num}>
-                    <span className="fnum">{f.num}</span>
-                    <div className="fbody">
-                      <h4>{f.title}</h4>
-                      <p>
-                        {f.desc}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="feature-media feature-media--slot">
-              <MediaSlot slot="programme-vti" ratio="4:5" variant="compact" sizes="(max-width: 899px) 100vw, 45vw" />
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="section bg-bone" id="programmes">
         <div className="wrap">
           <SectionHeader
-            num="§ 02 — Programmes"
+            num="§ 01 — Programmes"
             title="Training programmes."
             lead="Choose a programme to see what it covers and whether you can apply."
           />
           <div className="vti-prog-cards">
             {programmes.map((p) => (
-              <ProgrammeCard key={p.id} programme={p} href={`/programmes/${p.slug}`} />
+              <ProgrammeCard key={p.id} programme={p} href={`/programmes/${p.slug}`} waitlistHref={VTI_INTEREST_HREF} />
             ))}
           </div>
           <div className="prog-footer">
@@ -159,59 +112,72 @@ export default async function VtiHome() {
         </div>
       </section>
 
-      <section className="clusters" id="clusters">
+      <section className="section" id="how-to-join">
         <div className="wrap">
           <SectionHeader
-            num="§ 03 — Entrepreneurial Clusters"
-            title="Where skills become enterprises."
-            lead="Clusters are structured groups of VTI graduates and small enterprises collaborating around a common productive activity — sharing tools, market access and mentorship."
+            num="§ 02 — How to join"
+            title="How to join."
+            lead="Four steps from choosing a programme to hearing back from the VTI team."
           />
-          <div className="clusters-grid">
-            {clusters.map((c, i) => (
-              <a className="cluster-card" key={c.id} href={`/clusters/${c.slug}`}>
-                <span className="cnum">{String(i + 1).padStart(2, "0")}</span>
-                <h4>{c.name}</h4>
-                <p>{c.summary}</p>
-                <span className="ctag">{c.sector}</span>
-              </a>
+          <div className="stage-rail stage-rail--4">
+            {JOIN_STEPS.map((s) => (
+              <div className="rail-step" key={s.num}>
+                <span className="rs-num">STEP {s.num}</span>
+                <h4>{s.title}</h4>
+                <p>{s.desc}</p>
+                <span className="rs-tag">{s.tag}</span>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="apply" id="apply">
-        <div className="wrap">
-          <div className="apply-grid">
-            <div>
-              <h2 className="on-dark" style={{ marginTop: 16 }}>
-                Register your <em>interest.</em>
-              </h2>
-              <p className="lead on-dark" style={{ color: "var(--muted-invert)", marginTop: 24, maxWidth: "44ch" }}>
-                Choose a programme and leave your contact details so the VTI team can follow up.
-              </p>
-              <div style={{ marginTop: 32 }} className="cta-contact">
-                <div>
-                  <span className="meta on-dark">Admissions</span>
-                  <span>Use the enquiry form</span>
-                </div>
-                <div>
-                  <span className="meta on-dark">Location</span>
-                  <span>Yaoundé · Cameroon</span>
-                </div>
-              </div>
-            </div>
-            <VtiEnquiryForm programmes={programmes.map((p) => p.name)} />
+          <div className="prog-footer">
+            <a href="/how-to-join" className="link-inline">
+              Eligibility, dates and fees <span className="arrow">→</span>
+            </a>
           </div>
         </div>
       </section>
 
-      <RelatedStrip
-        items={[
-          { meta: "World 02", label: "Startup Centre", href: siteUrl("startup", "/") },
-          { meta: "World 03", label: "Venture Capital", href: siteUrl("corporate", "/venture-capital") },
-          { meta: "World 04", label: "Hospitality", href: siteUrl("corporate", "/hospitality") },
-        ]}
-      />
+      <section className="section bg-bone" id="location" aria-labelledby="vti-location-h">
+        <div className="wrap">
+          <header className="section-header">
+            <div>
+              <h2 id="vti-location-h">Where we train.</h2>
+            </div>
+            <p className="lead">
+              The Nayokan Vocational Training Institute is in Yaoundé, Cameroon, where it launched its computer
+              lab.
+            </p>
+          </header>
+        </div>
+        <div className="vti-strip">
+          <div className="vti-strip-inner">
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/photos/nayokan-08.jpg" alt="Trainees in a session at the Nayokan VTI computer lab, Yaoundé." />
+              <figcaption>001 · Computer lab session</figcaption>
+            </figure>
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/photos/nayokan-01.jpg" alt="Trainees at their workstations with Nayokan staff at the front of the room." />
+              <figcaption>002 · At the workstations</figcaption>
+            </figure>
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/photos/nayokan-05.jpg" alt="Nayokan leadership and staff in the VTI computer lab." />
+              <figcaption>003 · Nayokan leadership at the lab</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div className="wrap">
+          <div className="prog-footer">
+            <a href="/about#location" className="link-inline">
+              Location and facilities <span className="arrow">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <ContactStrip settings={settings} />
     </>
   );
 }

@@ -51,7 +51,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
                 <Link href={`/admin/articles/${a.id}`}>{a.title}</Link>
                 {(a as { provenance?: { isDemo?: boolean } }).provenance?.isDemo && <span className="ax-demo-tag">Demo</span>}
               </div>
-              <div className="ax-table__sub">/insights/{a.slug}</div>
+              <div className="ax-table__sub">/news/{a.slug}</div>
             </div>,
             <WorldTag key="w" world={a.world} site={a.site} />,
             <span key="a" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>

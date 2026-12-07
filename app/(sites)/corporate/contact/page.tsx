@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
 import { canonical } from "@/platform/seo/site-metadata";
-import { EditorialHero } from "@/ui/components/editorial-hero";
+import { siteUrl } from "@/platform/sites/registry";
+import { CorpHero } from "@/ui/components/heroes";
 import { SectionHeader } from "@/ui/components/section-header";
-import { MediaSlot } from "@/ui/components/media-slot";
+import { ContactDetails } from "@/ui/components/contact-details";
 import { EnquiryForm } from "@/sites/corporate/components/forms";
+import { getContentRepository } from "@/platform/content";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Nayokan — enquiry routing for partners, applicants, investors, media and general enquiries.",
+    "Contact Nayokan: our contact details, who to contact for training, startup support, investment, hospitality and partnerships, and a general enquiry form.",
   alternates: canonical("/contact"),
 };
 
-// Enquiry routes. Each sends the reader to the page built for that audience;
+// Who to contact for what (structure proposal, docs/architecture/ia-proposal.md).
+// Each route sends the reader to the page and form built for that audience;
 // anything else comes through the general form below.
 const ROUTES = [
-  { num: "01", title: "Programme applicants", desc: "Prospective trainees and entrepreneurs applying to VTI or Startup Centre programmes.", action: "Find a programme and apply", href: "/programmes" },
-  { num: "02", title: "Institutional partners", desc: "Universities, ministries, development organisations and corporate partners.", action: "Partner with Nayokan", href: "/partners" },
-  { num: "03", title: "Investors & funders", desc: "Institutional investors, development finance partners and co-investors interested in Nayokan VC.", action: "Venture Capital enquiry", href: "/venture-capital/partner" },
-  { num: "04", title: "Media & press", desc: "Journalists, researchers and media outlets requesting information or interviews.", action: "Use the enquiry form", href: "#form" },
+  { num: "01", title: "Training", desc: "Prospective trainees applying to Vocational Training Institute programmes.", action: "Apply to VTI", href: siteUrl("vti", "/apply"), crossSite: true },
+  { num: "02", title: "Startup support", desc: "Entrepreneurs, researchers and founders applying to Startup Centre programmes.", action: "Apply to the Startup Centre", href: siteUrl("startup", "/apply"), crossSite: true },
+  { num: "03", title: "Investment", desc: "Institutional investors, development finance partners and co-investors interested in Nayokan VC.", action: "Venture Capital enquiry", href: "/venture-capital#investors" },
+  { num: "04", title: "Hospitality", desc: "Guests, visiting partners and delegations.", action: "Enquire about a stay", href: "/hospitality#enquire" },
+  { num: "05", title: "Products", desc: "Builders ordering NAMACS bricks, and buyers of Agri Business foods.", action: "Order or enquire", href: "/products" },
+  { num: "06", title: "Partnerships", desc: "Higher institutes, ministries, development organisations and corporate partners.", action: "Partner with Nayokan", href: "/partners" },
+  { num: "07", title: "Anything else", desc: "Journalists, researchers, media outlets and any other enquiry.", action: "Use the enquiry form", href: "#form" },
 ];
 
 const NEXT_STEPS = [
@@ -27,44 +33,43 @@ const NEXT_STEPS = [
   { num: "03", title: "The team replies", desc: "A member of that team replies to the email address you give us." },
 ];
 
-export default function Contact() {
+export default async function Contact() {
+  const repo = await getContentRepository();
+  const settings = await repo.getSiteSettings("corporate");
+
   return (
     <>
-      <EditorialHero
+      <CorpHero
         crumbs={[{ label: "Nayokan", href: "/" }, { label: "Contact" }]}
         title={
           <>
-            Say <em>hello.</em>
-            <br />
-            Or send a serious enquiry.
+            Contact <em>Nayokan.</em>
           </>
         }
-        lede="Choose the route that matches your enquiry and we will direct you to the right team. Anything else comes through the general form."
-        slot="contact-hero"
-        figure="Fig. — Nayokan leadership · Yaoundé"
+        lede="How to reach us, who to contact for what, and a general enquiry form."
       />
 
-      <section className="contact-routes">
+      <section className="section-tight">
+        <div className="wrap">
+          <ContactDetails settings={settings} formHref="#form" />
+        </div>
+      </section>
+
+      <section className="contact-routes" aria-labelledby="contact-routes-title">
         <div className="wrap">
           <SectionHeader
-            num="§ 01 — Choose a route"
-            title={
-              <>
-                Four enquiry types.
-                <br />
-                Four direct routes.
-              </>
-            }
-            lead="Structured routing helps us respond faster. Each route leads to the team, and the page, built for that audience."
+            num="§ 02 — Who to contact for what"
+            title={<span id="contact-routes-title">Who to contact for what.</span>}
+            lead="Each route leads to the team, and the form, built for that enquiry."
           />
-          <div className="routes-grid">
+          <div className="routes-grid routes-grid--3">
             {ROUTES.map((r) => (
               <a key={r.num} href={r.href} className="route-card">
                 <span className="meta">Route {r.num}</span>
-                <h4>{r.title}</h4>
+                <h3 className="route-card-title">{r.title}</h3>
                 <p className="route-desc">{r.desc}</p>
                 <span className="route-email">
-                  {r.action} <span aria-hidden="true">→</span>
+                  {r.action} <span aria-hidden="true">{r.crossSite ? "↗" : "→"}</span>
                 </span>
               </a>
             ))}
@@ -85,13 +90,6 @@ export default function Contact() {
                 Use this form if your enquiry doesn’t fit a specific route above, or if you’re not
                 sure who to reach. We’ll route it internally.
               </p>
-              <div className="contact-photo">
-                <MediaSlot slot="contact-hero" ratio="4:3" caption />
-              </div>
-              <div className="contact-office">
-                <span className="meta">Nayokan</span>
-                <div>Yaoundé · Cameroon</div>
-              </div>
               <ol className="contact-steps" aria-label="What happens next">
                 {NEXT_STEPS.map((step) => (
                   <li key={step.num}>

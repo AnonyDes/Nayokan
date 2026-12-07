@@ -56,87 +56,145 @@ const photo = (id: string, file: string, alt: string, caption?: string) => ({
 // Site settings + navigation
 // ---------------------------------------------------------------------------
 
+// WhatsApp and admissions hours are not yet supplied by Nayokan (decision D9):
+// the values stay absent and the fields stay unconfirmed, so the footer and
+// Contact page show no line for them.
+const UNCONFIRMED_CONTACT = ["whatsapp", "admissionsHours"];
+
+// Email and phone numbers confirmed by Nayokan (7 Dec 2026), shared by all sites.
+const EMAIL = "info@nayokan.org";
+const PHONES = "+237 678 905 593 / +237 692 952 742 / +237 654 428 212";
+
+// Location confirmed by Nayokan (7 Dec 2026) as a Google Plus Code: the site is
+// not yet listed on Google Maps, and Maps resolves the code to the exact spot.
+const LOCATION = "RFVH+33J, Yaoundé, Cameroon";
+
 export const siteSettings: Record<SiteId, SiteSettings> = {
   corporate: {
     site: "corporate",
     name: "Nayokan",
     tagline: "Building people, enterprises and productive systems for Cameroon.",
-    contactEmail: "contact@nayokan.org",
-    address: "Yaoundé, Cameroon",
+    contactEmail: EMAIL,
+    phone: PHONES,
+    address: LOCATION,
     defaultSeo: {
       description:
         "Nayokan is a digital ecosystem building people, enterprises and productive systems for Cameroon — vocational training, a startup centre, venture capital and hospitality.",
     },
-    provenance: demo(["contactEmail", "address"]),
+    provenance: demo(UNCONFIRMED_CONTACT),
   },
   vti: {
     site: "vti",
     name: "Nayokan VTI",
     tagline: "Practical skills and entrepreneurial clusters for young Cameroonians.",
-    contactEmail: "vti@nayokan.org",
+    contactEmail: EMAIL,
+    phone: PHONES,
+    address: LOCATION,
     defaultSeo: {
       description:
         "Nayokan Vocational Training Institute: practical skills training and entrepreneurial cluster onboarding in Yaoundé, Cameroon.",
     },
-    provenance: demo(["contactEmail"]),
+    provenance: demo(UNCONFIRMED_CONTACT),
   },
   startup: {
     site: "startup",
     name: "Nayokan Startup Centre",
     tagline: "Commercializing innovation from idea to scale.",
-    contactEmail: "startup@nayokan.org",
+    contactEmail: EMAIL,
+    phone: PHONES,
+    address: LOCATION,
     defaultSeo: {
       description:
         "Nayokan Startup Centre: a structured commercialization pathway moving ventures from validated concept to real market traction.",
     },
-    provenance: demo(["contactEmail"]),
+    provenance: demo(UNCONFIRMED_CONTACT),
   },
 };
 
-const corporateFooter = [
-  {
-    heading: "Divisions",
-    links: [
-      { id: "f-vti", label: "Vocational Training Institute", href: "/what-we-do#vti" },
-      { id: "f-sc", label: "Startup Centre", href: "/what-we-do#startup" },
-      { id: "f-vc", label: "Venture Capital", href: "/venture-capital" },
-      { id: "f-h", label: "Hospitality", href: "/hospitality" },
-    ],
-  },
-  {
-    heading: "Institution",
-    links: [
-      { id: "f-about", label: "About", href: "/about" },
-      { id: "f-wwd", label: "What we do", href: "/what-we-do" },
-      { id: "f-impact", label: "Impact", href: "/impact" },
-      { id: "f-insights", label: "Insights", href: "/insights" },
-      { id: "f-sitemap", label: "Sitemap", href: "/sitemap" },
-    ],
-  },
-  {
-    heading: "Engage",
-    links: [
-      { id: "f-contact", label: "Contact", href: "/contact" },
-      { id: "f-programmes", label: "All programmes", href: "/programmes" },
-      { id: "f-apply", label: "Apply", href: "/application" },
-      { id: "f-partners", label: "Partners", href: "/partners" },
-    ],
-  },
-];
+// Navigation follows the approved structure proposal
+// (docs/architecture/ia-proposal.md): the same skeleton on every site —
+// offer · how to apply · about · contact, plus an Apply CTA. Legal links live
+// in the footer bottom bar only (no duplicate Legal column).
+const ecosystemColumn = (exclude: SiteId) => ({
+  heading: "Nayokan",
+  links: [
+    exclude !== "corporate" && { id: "f-corp", label: "Nayokan", href: siteUrl("corporate"), crossSite: true },
+    exclude !== "vti" && { id: "f-vti", label: "Vocational Training Institute", href: siteUrl("vti"), crossSite: true },
+    exclude !== "startup" && { id: "f-sc", label: "Startup Centre", href: siteUrl("startup"), crossSite: true },
+    { id: "f-vc", label: "Venture Capital", href: siteUrl("corporate", "/venture-capital"), crossSite: exclude !== "corporate" },
+    { id: "f-h", label: "Hospitality", href: siteUrl("corporate", "/hospitality"), crossSite: exclude !== "corporate" },
+  ].filter(Boolean) as SiteNavigation["primary"],
+});
 
 export const navigation: Record<SiteId, SiteNavigation> = {
   corporate: {
     site: "corporate",
     primary: [
-      // VTI, Startup Centre and Hospitality are introduced through What We Do.
-      { id: "n-wwd", label: "What we do", href: "/what-we-do" },
-      { id: "n-vc", label: "Venture Capital", href: "/venture-capital" },
-      { id: "n-impact", label: "Impact", href: "/impact" },
-      { id: "n-insights", label: "Insights", href: "/insights" },
       { id: "n-about", label: "About", href: "/about" },
+      {
+        id: "n-services",
+        label: "Services",
+        href: "/what-we-do",
+        children: [
+          { id: "n-s-all", label: "All services", href: "/what-we-do" },
+          { id: "n-s-vti", label: "Vocational Training", href: siteUrl("vti"), crossSite: true },
+          { id: "n-s-sc", label: "Startup Centre", href: siteUrl("startup"), crossSite: true },
+          { id: "n-s-vc", label: "Venture Capital", href: "/venture-capital" },
+          { id: "n-s-h", label: "Hospitality", href: "/hospitality" },
+        ],
+      },
+      {
+        id: "n-products",
+        label: "Products",
+        href: "/products",
+        children: [
+          { id: "n-p-all", label: "All products", href: "/products" },
+          { id: "n-p-namacs", label: "NAMACS brick centre", href: "/products/namacs" },
+          { id: "n-p-agri", label: "Agri Business", href: "/products/agri-business" },
+        ],
+      },
+      { id: "n-programmes", label: "Programmes", href: "/programmes" },
+      { id: "n-news", label: "News", href: "/news" },
+      { id: "n-contact", label: "Contact", href: "/contact" },
     ],
-    cta: { label: "Contact", href: "/contact" },
-    footerColumns: corporateFooter,
+    cta: { label: "Apply", href: "/apply" },
+    footerColumns: [
+      {
+        heading: "Services",
+        links: [
+          { id: "f-vti", label: "Vocational Training Institute", href: siteUrl("vti"), crossSite: true },
+          { id: "f-sc", label: "Startup Centre", href: siteUrl("startup"), crossSite: true },
+          { id: "f-vc", label: "Venture Capital", href: "/venture-capital" },
+          { id: "f-h", label: "Hospitality", href: "/hospitality" },
+          { id: "f-programmes", label: "All programmes", href: "/programmes" },
+        ],
+      },
+      {
+        heading: "Products",
+        links: [
+          { id: "f-namacs", label: "NAMACS brick centre", href: "/products/namacs" },
+          { id: "f-agri", label: "Agri Business", href: "/products/agri-business" },
+          { id: "f-products", label: "All products", href: "/products" },
+        ],
+      },
+      {
+        heading: "Nayokan",
+        links: [
+          { id: "f-about", label: "About", href: "/about" },
+          { id: "f-wwd", label: "Services overview", href: "/what-we-do" },
+          { id: "f-news", label: "News", href: "/news" },
+          { id: "f-partners", label: "Partners", href: "/partners" },
+          { id: "f-sitemap", label: "Sitemap", href: "/sitemap" },
+        ],
+      },
+      {
+        heading: "Get in touch",
+        links: [
+          { id: "f-contact", label: "Contact", href: "/contact" },
+          { id: "f-apply", label: "Apply", href: "/apply" },
+        ],
+      },
+    ],
   },
   // VTI + Startup navs are derived (not designed) — pendingConfirmation.
   vti: {
@@ -145,7 +203,9 @@ export const navigation: Record<SiteId, SiteNavigation> = {
     primary: [
       { id: "n-home", label: "Overview", href: siteUrl("vti", "/") },
       { id: "n-programmes", label: "Programmes", href: "/programmes" },
-      { id: "n-clusters", label: "Clusters", href: "/clusters" },
+      { id: "n-join", label: "How to join", href: "/how-to-join" },
+      { id: "n-about", label: "About VTI", href: "/about" },
+      { id: "n-contact", label: "Contact", href: "/contact" },
     ],
     cta: { label: "Apply", href: "/apply" },
     footerColumns: [
@@ -154,26 +214,18 @@ export const navigation: Record<SiteId, SiteNavigation> = {
         links: [
           { id: "f-overview", label: "Overview", href: siteUrl("vti", "/") },
           { id: "f-programmes", label: "Programmes", href: "/programmes" },
-          { id: "f-clusters", label: "Clusters", href: "/clusters" },
+          { id: "f-join", label: "How to join", href: "/how-to-join" },
+          { id: "f-about", label: "About VTI", href: "/about" },
+        ],
+      },
+      {
+        heading: "Get in touch",
+        links: [
+          { id: "f-contact", label: "Contact", href: "/contact" },
           { id: "f-apply", label: "Apply", href: "/apply" },
         ],
       },
-      {
-        heading: "Nayokan",
-        links: [
-          { id: "f-corp", label: "Nayokan", href: siteUrl("corporate"), crossSite: true },
-          { id: "f-sc", label: "Startup Centre", href: siteUrl("startup"), crossSite: true },
-          { id: "f-vc", label: "Venture Capital", href: siteUrl("corporate", "/venture-capital"), crossSite: true },
-          { id: "f-h", label: "Hospitality", href: siteUrl("corporate", "/hospitality"), crossSite: true },
-        ],
-      },
-      {
-        heading: "Legal",
-        links: [
-          { id: "f-privacy", label: "Privacy", href: "/privacy" },
-          { id: "f-terms", label: "Terms", href: "/terms" },
-        ],
-      },
+      ecosystemColumn("vti"),
     ],
   },
   startup: {
@@ -182,9 +234,10 @@ export const navigation: Record<SiteId, SiteNavigation> = {
     primary: [
       { id: "n-home", label: "Overview", href: siteUrl("startup", "/") },
       { id: "n-programme", label: "Programme", href: "/programme" },
-      { id: "n-portfolio", label: "Portfolio", href: "/portfolio" },
+      { id: "n-how", label: "How to apply", href: "/how-to-apply" },
       { id: "n-opps", label: "Opportunities", href: "/opportunities" },
-      { id: "n-mentors", label: "Mentors", href: "/mentors" },
+      { id: "n-about", label: "About", href: "/about" },
+      { id: "n-contact", label: "Contact", href: "/contact" },
     ],
     cta: { label: "Apply", href: "/apply" },
     footerColumns: [
@@ -192,27 +245,21 @@ export const navigation: Record<SiteId, SiteNavigation> = {
         heading: "Centre",
         links: [
           { id: "f-programme", label: "Programme", href: "/programme" },
-          { id: "f-comm", label: "Commercialization", href: "/commercialization" },
+          { id: "f-how", label: "How to apply", href: "/how-to-apply" },
+          { id: "f-opps", label: "Opportunities", href: "/opportunities" },
+          { id: "f-about", label: "About", href: "/about" },
           { id: "f-portfolio", label: "Portfolio", href: "/portfolio" },
-          { id: "f-univ", label: "University partnerships", href: "/university-partnerships" },
+          { id: "f-mentors", label: "Mentors", href: "/mentors" },
         ],
       },
       {
-        heading: "Nayokan",
+        heading: "Get in touch",
         links: [
-          { id: "f-corp", label: "Nayokan", href: siteUrl("corporate"), crossSite: true },
-          { id: "f-vti", label: "VTI", href: siteUrl("vti"), crossSite: true },
-          { id: "f-vc", label: "Venture Capital", href: siteUrl("corporate", "/venture-capital"), crossSite: true },
-          { id: "f-h", label: "Hospitality", href: siteUrl("corporate", "/hospitality"), crossSite: true },
+          { id: "f-contact", label: "Contact", href: "/contact" },
+          { id: "f-apply", label: "Apply", href: "/apply" },
         ],
       },
-      {
-        heading: "Legal",
-        links: [
-          { id: "f-privacy", label: "Privacy", href: "/privacy" },
-          { id: "f-terms", label: "Terms", href: "/terms" },
-        ],
-      },
+      ecosystemColumn("startup"),
     ],
   },
 };
@@ -406,11 +453,11 @@ export const programmes: Programme[] = [
     id: "prog-005",
     site: "startup",
     world: "startup",
-    slug: "university-research-commercialization",
+    slug: "higher-institute-research-commercialization",
     code: "P/005",
-    name: "University Research Commercialization",
+    name: "Higher Institute Research Commercialization",
     summary:
-      "Structured commercialization pathway for research from partner Cameroonian universities.",
+      "Structured commercialization pathway for research from partner Cameroonian higher institutes.",
     type: "Commercialization",
     status: "open",
     location: "National",
@@ -982,7 +1029,7 @@ export const articles: Article[] = [
     body: [
       {
         type: "paragraph",
-        text: "Central African universities and technical institutes produce substantial research, but very little of it crosses into commercial deployment. The Nayokan Startup Centre was founded to bridge that specific fracture.",
+        text: "Central African higher institutes produce substantial research, but very little of it crosses into commercial deployment. The Nayokan Startup Centre was founded to bridge that specific fracture.",
       },
       {
         type: "paragraph",
@@ -1002,9 +1049,9 @@ export const articles: Article[] = [
   },
   article(
     "art-002",
-    "commercializing-university-research-central-africa",
-    "Commercializing university research in Central Africa.",
-    "How the Startup Centre's research commercialization pathway moves university work toward real market application.",
+    "commercializing-higher-institute-research-central-africa",
+    "Commercializing higher institute research in Central Africa.",
+    "How the Startup Centre's research commercialization pathway moves higher institute work toward real market application.",
     "Innovation",
     "startup",
     "Startup Centre",
@@ -1148,7 +1195,7 @@ const partner = (
 });
 
 export const partners: Partner[] = [
-  // § 01 Universities & research
+  // § 01 Higher Institutes & research
   partner("ptn-u-yaounde", "University of Yaoundé I", "university"),
   partner("ptn-u-douala", "University of Douala", "university"),
   partner("ptn-u-buea", "University of Buea", "university"),
@@ -1308,7 +1355,7 @@ export const metrics: PublicMetric[] = [
     "m-partners",
     "Institutional partners",
     "corporate",
-    "Universities, ministries, corporates & organizations.",
+    "Higher institutes, ministries, corporates & organizations.",
     "Active and in-conversation institutional partners across Cameroon's public and private sector.",
   ),
   metric("m-vti-trainees", "Trainees", "vti", "Individuals through the vocational curriculum."),
@@ -1357,7 +1404,7 @@ export const opportunities: Opportunity[] = [
   opportunity("innovator-programme-c03", "OPP/001", "Innovator Programme · Cohort 03", "26-week structured commercialization programme.", "programme", "open", "Rolling"),
   opportunity("agri-food-innovation-challenge", "OPP/002", "Agri-Food Innovation Challenge", "Prize-supported call for post-harvest technology ventures.", "challenge", "upcoming", "Q1 · date tbc"),
   opportunity("corporate-startup-partnership", "OPP/003", "Corporate–Startup Partnership Call", "Introductions between corporates and shortlisted ventures.", "partnership", "open", "Rolling"),
-  opportunity("university-fellowship", "OPP/004", "University Fellowship — Startup Centre", "12-month applied fellowship for university researchers.", "programme", "upcoming", "date tbc"),
+  opportunity("university-fellowship", "OPP/004", "Higher Institute Fellowship — Startup Centre", "12-month applied fellowship for higher institute researchers.", "programme", "upcoming", "date tbc"),
   opportunity("fintech-for-smes", "OPP/005", "Fintech for SMEs — Sector Call", "Call for productive-sector fintech solutions.", "call", "upcoming", "date tbc"),
   opportunity("mentor-cycle", "OPP/006", "Mentor Applications · Next Cycle", "Applications open for mentors joining the next programme cycle.", "mentor", "upcoming", "date tbc"),
   opportunity("grant-facility-early-ventures", "OPP/007", "Grant Facility — Early Ventures", "Seed grants for pre-commercial ventures. Subject to funder confirmation.", "funding", "expired", "tbc"),
@@ -1395,7 +1442,7 @@ export const mentors: Mentor[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// University partners wall (startup-university-partnerships.html) — all
+// Higher institute partners wall (startup-university-partnerships.html) — all
 // partnerships are placeholders until written confirmation.
 // ---------------------------------------------------------------------------
 
@@ -1405,7 +1452,7 @@ const universityPartner = (name: string, tag: string, location: string): Partner
   category: "university",
   tag,
   location,
-  relationship: "University partnership",
+  relationship: "Higher institute partnership",
   provenance: demo(["name", "relationship"]),
 });
 

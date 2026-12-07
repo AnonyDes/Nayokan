@@ -120,7 +120,7 @@ const briefs = {
   "world-startup": {
     role: "Four Worlds panel 02: Startup Centre",
     subject: "Student or researcher founders testing a prototype with a mentor",
-    location: "Cameroonian university lab or Startup Centre workspace",
+    location: "Cameroonian higher institute lab or Startup Centre workspace",
     composition: "Over-the-shoulder on the prototype, whiteboard or bench behind",
     ratio: "16:9",
     treatment: DOCUMENTARY,
@@ -319,7 +319,7 @@ const briefs = {
   "startup-opportunities-hero": {
     role: "Opportunities index hero",
     subject: "A call or challenge information session with applicants",
-    location: "Partner university or Startup Centre, Cameroon",
+    location: "Partner higher institute or Startup Centre, Cameroon",
     composition: "Audience facing the speaker, notes and laptops",
     ratio: "4:3",
     treatment: DOCUMENTARY,

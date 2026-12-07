@@ -3,11 +3,12 @@ import { canonical } from "@/platform/seo/site-metadata";
 import { siteUrl } from "@/platform/sites/registry";
 import { EditorialHero } from "@/ui/components/editorial-hero";
 import { MediaSlot } from "@/ui/components/media-slot";
+import { MILESTONES, MILESTONE_COUNT_WORD } from "@/sites/startup/components/pathway";
 
 export const metadata: Metadata = {
   title: "Programme",
   description:
-    "The Startup Centre programme takes validated ideas and research through a six-month, six-milestone commercialization pathway — mentored, milestone-driven, market-tested.",
+    "The Startup Centre programme: the six-milestone commercialization pathway, what the Centre provides, how long it takes and who it is for.",
   alternates: canonical("/programme"),
 };
 
@@ -18,7 +19,7 @@ const COHORTS = [
     track: "Academic R&D",
     lead: "Research-stage",
     sub: "teams",
-    desc: "University research groups with a validated technical concept or patent, moving from proof-of-concept toward an engineered, commercial product.",
+    desc: "Higher institute research groups with a validated technical concept or patent, moving from proof-of-concept toward an engineered, commercial product.",
     pills: ["TRL 4–6", "IP Framework", "Lab Prototypes"],
     status: "Open for Proposals",
   },
@@ -48,110 +49,12 @@ const COHORTS = [
     track: "Field Inventors",
     lead: "Independent",
     sub: "innovators",
-    desc: "Solo founders and technical builders outside university and corporate structures developing high-impact productive solutions for Cameroon.",
+    desc: "Solo founders and technical builders outside higher institute and corporate structures developing high-impact productive solutions for Cameroon.",
     pills: ["Field Proven", "Local Market Fit", "Direct Mentorship"],
     status: "Open Intake",
   },
 ];
 
-const MILESTONES = [
-  {
-    num: "M01",
-    month: "Month 01",
-    track: "Mentor Pairing",
-    lead: "Onboarding",
-    sub: "& Commercial Charter",
-    desc: "Venture mapped onto the Nayokan commercialization framework. Operating budget, KPIs, and dedicated mentor pairings established. Intellectual property protocol and capitalization charter formalized.",
-    deliverables: [
-      "Commercialization Roadmap & KPI Architecture",
-      "Lead Mentor & Industry Advisor Pairing",
-      "IP & Governance Baseline Protocol",
-    ],
-    review: "Director & Lead Mentor Sign-Off",
-    unlock: "Unlocks Sprint 02 Capital & Lab Access",
-    isFinal: false,
-  },
-  {
-    num: "M02",
-    month: "Month 02",
-    track: "Model Design",
-    lead: "Model",
-    sub: "& Unit Economics",
-    desc: "Business model design, pricing architecture, and cost waterfall validated. Unit economics (CAC, LTV, gross margin) tested against Cameroonian and CEMAC market realities.",
-    deliverables: [
-      "Dynamic 3-Year Financial & Unit Economics Model",
-      "Pricing Thesis & Target Margin Structure",
-      "Operational Venture Architecture",
-    ],
-    review: "Financial & Unit Economics Gate",
-    unlock: "Unlocks Pilot Budget & Testing Facilities",
-    isFinal: false,
-  },
-  {
-    num: "M03",
-    month: "Month 03",
-    track: "Field Validation",
-    lead: "Market Pilots",
-    sub: "& Commercial LoIs",
-    desc: "First customer pilots and binding letters of intent secured. Technical prototypes tested in live field environments with corporate, agricultural, or industrial partners.",
-    deliverables: [
-      "Minimum 2 Live Operational Pilots",
-      "Binding Commercial Letters of Intent (LoI)",
-      "Field Feasibility & Usage Telemetry",
-    ],
-    review: "Partner & Customer Validation Review",
-    unlock: "Unlocks Production Engineering Allocation",
-    isFinal: false,
-  },
-  {
-    num: "M04",
-    month: "Month 04",
-    track: "Product Engine",
-    lead: "Product Build",
-    sub: "& Distribution Channels",
-    desc: "Engineering build iterated against real-world pilot telemetry. Supply chain, local manufacturing, and strategic distribution channel partnerships engaged.",
-    deliverables: [
-      "Commercial-Grade v1.0 Production Architecture",
-      "Distribution & Supply Chain Partner MOUs",
-      "Regulatory & Compliance Clearances",
-    ],
-    review: "Engineering & GTM Readiness Review",
-    unlock: "Unlocks Investment Structuring Sprint",
-    isFinal: false,
-  },
-  {
-    num: "M05",
-    month: "Month 05",
-    track: "Due Diligence",
-    lead: "Investment",
-    sub: "Readiness & Data Room",
-    desc: "Audited financial statements, cap table model, corporate structuring, and institutional data room prepared for rigorous venture capital due diligence.",
-    deliverables: [
-      "Fully Populated Institutional Data Room",
-      "Clean Cap Table & Equity Allocation Model",
-      "Board Governance Charter & Legal Structuring",
-    ],
-    review: "Nayokan Investment Committee Pre-Screen",
-    unlock: "Fast-Tracks to Term Sheet Review",
-    isFinal: false,
-  },
-  {
-    num: "M06",
-    month: "Month 06",
-    track: "→ VC Fund",
-    lead: "Handover",
-    sub: "to Nayokan VC Fund",
-    desc: "Venture completes commercialization and transitions directly into the Nayokan VC pipeline for term sheet evaluation, or graduates into the active Nayokan Alumni Syndicate.",
-    deliverables: [
-      "Direct Term Sheet & Investment Committee Presentation",
-      "Syndicated Co-Investor Introductions",
-      "Ongoing Portfolio Operations & Advisory Support",
-    ],
-    review: "Final Investment Committee Handover",
-    unlock: "Direct Venture Capital Equity Financing",
-    isFinal: true,
-  },
-];
 
 function PillarIcon({ name }: { name: string }) {
   if (name === "mentorship") {
@@ -283,12 +186,32 @@ const SUPPORT_PILLARS = [
   },
 ];
 
-// Confirmed-only intake facts. Cohort size and duration are published with
-// each cohort once confirmed.
-const INTAKE_FACTS = [
-  { label: "Applications", value: "Open" },
-  { label: "Location", value: "Yaoundé + partner sites" },
+
+// Duration and cohort cycle: only facts already stated on this site.
+const CYCLE = [
+  { num: "Duration", desc: `Six months: ${MILESTONE_COUNT_WORD} milestone reviews, one a month.` },
+  { num: "Applications", desc: "Accepted continuously. Each submission is reviewed against the pathway and matched to the right stage." },
+  { num: "Location", desc: "Yaoundé + partner sites." },
 ];
+
+// How the programme connects to the rest of Nayokan (from the former
+// /commercialization page).
+const SYSTEM_LINKS = [
+  { num: "01 · Capability", desc: "VTI graduates enter the pathway as founders, hires or co-founders." },
+  { num: "02 · Production", desc: "Clusters serve as operational partners and early customers." },
+  { num: "03 · Markets", desc: "Startup Centre coordinates pilot markets with pre-vetted institutional partners." },
+  { num: "04 · Innovation", desc: "The core function — de-risking research and turning it into ventures." },
+  { num: "05 · Capital", desc: "Investment-ready ventures graduate into Nayokan VC or co-investor introductions." },
+  { num: "06 · Assets", desc: "Hospitality assets host residencies, cohorts and long-stay founder support." },
+];
+
+const rowLabel = {
+  fontFamily: "var(--font-mono)",
+  fontSize: "0.75rem",
+  letterSpacing: "0.14em",
+  color: "var(--green-deep)",
+  textTransform: "uppercase",
+} as const;
 
 export default function StartupProgramme() {
   return (
@@ -313,74 +236,9 @@ export default function StartupProgramme() {
         figure="Fig. — A founder presenting milestone progress to mentors"
       />
 
-      {/* WHO THE PROGRAMME IS FOR */}
-      <section className="cohorts-section">
-        <div className="wrap">
-          <div className="cohorts-layout">
-            <div className="cohorts-sidebar">
-              <span className="cohorts-kicker">
-                <span className="cohorts-kicker-dot" />
-                Target Profiles · Intake
-              </span>
-              <h2>
-                Ventures, researchers,
-                <br />
-                university teams.
-              </h2>
-              <p>
-                Four intake tracks configured for different starting points — from uncommercialised
-                laboratory research to operational corporate spin-offs and grassroots innovators.
-              </p>
-              <div className="cohorts-meta-box">
-                <div className="cohorts-meta-item">
-                  <span className="lbl">PROGRAMME DURATION</span>
-                  <span className="val">6 Months</span>
-                </div>
-                <div className="cohorts-meta-item">
-                  <span className="lbl">MILESTONE REVIEWS</span>
-                  <span className="val">6 Stages</span>
-                </div>
-                <div className="cohorts-meta-item">
-                  <span className="lbl">CAPITAL PATHWAY</span>
-                  <span className="val">Direct to Nayokan VC</span>
-                </div>
-              </div>
-            </div>
 
-            <div className="cohorts-grid">
-              {COHORTS.map((c) => (
-                <div className="cohort-card" key={c.tag}>
-                  <div className="cohort-card-glow-bar" />
-                  <span className="cohort-watermark" aria-hidden="true">{c.letter}</span>
-                  <div className="cohort-card-header">
-                    <span className="cohort-badge">
-                      <span className="cohort-dot" />
-                      {c.tag}
-                    </span>
-                    <span className="cohort-track">{c.track}</span>
-                  </div>
-                  <h3 className="cohort-title">
-                    {c.lead} <em>{c.sub}</em>
-                  </h3>
-                  <p className="cohort-desc">{c.desc}</p>
-                  <div className="cohort-pills">
-                    {c.pills.map((p) => (
-                      <span className="cohort-pill" key={p}>{p}</span>
-                    ))}
-                  </div>
-                  <div className="cohort-card-footer">
-                    <span>{c.status}</span>
-                    <span className="arrow" aria-hidden="true">→</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* MILESTONES PATHWAY ENGINE */}
-      <section className="milestones-pathway-section">
+      {/* 1. THE PATHWAY: defined once, here. Other pages link to #pathway. */}
+      <section className="milestones-pathway-section" id="pathway" aria-labelledby="pathway-h">
         <div className="wrap">
           <div className="milestones-header">
             <span className="milestones-kicker">
@@ -389,7 +247,7 @@ export default function StartupProgramme() {
             </span>
 
             <div className="milestones-title-row">
-              <h2 className="milestones-title">
+              <h2 className="milestones-title" id="pathway-h">
                 Six milestones.
                 <br />
                 One <em>uncompromising</em> pathway.
@@ -499,8 +357,8 @@ export default function StartupProgramme() {
         </div>
       </section>
 
-      {/* FOUNDER INFRASTRUCTURE / WHAT THE STARTUP CENTRE PROVIDES */}
-      <section className="support-section">
+      {/* 2. WHAT THE STARTUP CENTRE PROVIDES */}
+      <section className="support-section" id="provides">
         <div className="wrap">
           <div className="support-header">
             <span className="support-kicker">
@@ -561,10 +419,112 @@ export default function StartupProgramme() {
         </div>
       </section>
 
+      {/* 3. DURATION AND COHORT CYCLE */}
+      <section className="section" id="cycle" aria-labelledby="cycle-h">
+        <div className="wrap">
+          <div className="spec-grid" style={{ alignItems: "start", marginBottom: 64 }}>
+            <div className="spec-head">
+              <h2 id="cycle-h">
+                Duration and
+                <br />
+                cohort cycle.
+              </h2>
+            </div>
+            <div>
+              {CYCLE.map((c) => (
+                <div key={c.num} className="stage-num-row">
+                  <span style={rowLabel}>{c.num}</span>
+                  <p style={{ color: "var(--ink)", fontSize: "0.98rem", lineHeight: 1.55 }}>{c.desc}</p>
+                </div>
+              ))}
+              <div className="stage-num-row">
+                <span style={rowLabel}>Dates</span>
+                <p style={{ color: "var(--ink)", fontSize: "0.98rem", lineHeight: 1.55 }}>
+                  Cohort dates are published on{" "}
+                  <a href="/how-to-apply#dates" className="link-inline">
+                    How to apply
+                  </a>{" "}
+                  once confirmed.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="spec-grid" style={{ alignItems: "start" }}>
+            <div className="spec-head">
+              <h3>
+                Connected to the
+                <br />
+                rest of Nayokan.
+              </h3>
+            </div>
+            <div>
+              {SYSTEM_LINKS.map((s) => (
+                <div key={s.num} className="stage-num-row">
+                  <span style={rowLabel}>{s.num}</span>
+                  <p style={{ color: "var(--muted)", fontSize: "0.98rem", lineHeight: 1.55 }}>{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. WHO THE PROGRAMME IS FOR */}
+      <section className="cohorts-section" id="who" aria-labelledby="who-h">
+        <div className="wrap">
+          <div className="cohorts-layout">
+            <div className="cohorts-sidebar">
+              <span className="cohorts-kicker">
+                <span className="cohorts-kicker-dot" />
+                Target Profiles · Intake
+              </span>
+              <h2 id="who-h">
+                Ventures, researchers,
+                <br />
+                higher institute teams.
+              </h2>
+              <p>
+                Four intake tracks configured for different starting points — from uncommercialised
+                laboratory research to operational corporate spin-offs and grassroots innovators.
+              </p>
+            </div>
+
+            <div className="cohorts-grid">
+              {COHORTS.map((c) => (
+                <div className="cohort-card" key={c.tag}>
+                  <div className="cohort-card-glow-bar" />
+                  <span className="cohort-watermark" aria-hidden="true">{c.letter}</span>
+                  <div className="cohort-card-header">
+                    <span className="cohort-badge">
+                      <span className="cohort-dot" />
+                      {c.tag}
+                    </span>
+                    <span className="cohort-track">{c.track}</span>
+                  </div>
+                  <h3 className="cohort-title">
+                    {c.lead} <em>{c.sub}</em>
+                  </h3>
+                  <p className="cohort-desc">{c.desc}</p>
+                  <div className="cohort-pills">
+                    {c.pills.map((p) => (
+                      <span className="cohort-pill" key={p}>{p}</span>
+                    ))}
+                  </div>
+                  <div className="cohort-card-footer">
+                    <span>{c.status}</span>
+                    <span className="arrow" aria-hidden="true">→</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. NEXT STEP */}
       <section className="section">
         <div className="wrap">
-
-          {/* Next intake CTA */}
           <div
             className="sub-split-card"
             style={{
@@ -594,38 +554,16 @@ export default function StartupProgramme() {
               </h2>
             </div>
             <div>
-              <div
-                className="sub-2col-grid-responsive"
-                style={{
-                  paddingBottom: 24,
-                  borderBottom: "1px solid var(--line-invert)",
-                  marginBottom: 24,
-                }}
-              >
-                {INTAKE_FACTS.map((f) => (
-                  <div key={f.label}>
-                    <span className="meta on-dark">{f.label}</span>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-heading)",
-                        fontWeight: 700,
-                        fontSize: "1.4rem",
-                        letterSpacing: "-0.02em",
-                        marginTop: 6,
-                        color: "var(--paper)",
-                      }}
-                    >
-                      {f.value}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p style={{ color: "var(--muted-invert)", marginBottom: 24 }}>
+                Eligibility, selection, the steps to a decision and what to prepare are on How to
+                apply.
+              </p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <a href="/apply" className="btn btn-accent">
-                  Apply as innovator <span className="arrow">→</span>
+                  Apply <span className="arrow">→</span>
                 </a>
-                <a href="/commercialization" className="btn btn-ghost on-dark">
-                  See the pathway
+                <a href="/how-to-apply" className="btn btn-ghost on-dark">
+                  How to apply
                 </a>
               </div>
             </div>

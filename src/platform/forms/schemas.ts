@@ -1,7 +1,17 @@
 import { z } from "zod";
+import { cleanCampaign, cleanHeardAbout, cleanSourcePage } from "./attribution";
 
 // Public form schemas — shared by the stub actions now and the real
 // server actions when the forms workstream lands. Keep field names stable.
+
+// Attribution (W-05), on every public form. Hidden/optional and never a
+// reason to reject a submission: bad or oversized values are cleaned or
+// dropped (length-capped in ./attribution), not reported as field errors.
+const attributionFields = {
+  sourcePage: z.unknown().optional().transform(cleanSourcePage),
+  campaign: z.unknown().optional().transform(cleanCampaign),
+  heardAbout: z.unknown().optional().transform(cleanHeardAbout),
+};
 
 export const enquirySchema = z.object({
   name: z.string().trim().min(1, "Your name is required."),
@@ -9,6 +19,7 @@ export const enquirySchema = z.object({
   email: z.string().trim().email("A valid email is required."),
   enquiryType: z.string().trim().min(1, "Choose the closest match."),
   message: z.string().trim().min(1, "Tell us briefly what this is about."),
+  ...attributionFields,
 });
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
@@ -29,6 +40,7 @@ export const vcPartnerSchema = z.object({
   country: z.string().trim().optional(),
   message: z.string().trim().optional(),
   consent: checkbox("Consent is required to submit."),
+  ...attributionFields,
 });
 export type VcPartnerInput = z.infer<typeof vcPartnerSchema>;
 
@@ -38,6 +50,7 @@ export const vcEnquirySchema = z.object({
   category: z.string().trim().min(1, "Choose an enquiry type."),
   email: z.string().trim().email("A valid email is required."),
   message: z.string().trim().optional(),
+  ...attributionFields,
 });
 export type VcEnquiryInput = z.infer<typeof vcEnquirySchema>;
 
@@ -48,6 +61,7 @@ export const bookingSchema = z.object({
   departure: z.string().trim().min(1, "Choose a departure date."),
   purpose: z.string().trim().optional(),
   email: z.string().trim().email("A valid email is required."),
+  ...attributionFields,
 });
 export type BookingInput = z.infer<typeof bookingSchema>;
 
@@ -68,6 +82,7 @@ export const applicationSchema = z.object({
   consentContact: checkbox("Consent to contact is required."),
   updatesOptIn: optionalCheckbox,
   featureOptIn: optionalCheckbox,
+  ...attributionFields,
 });
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
@@ -103,5 +118,6 @@ export const startupApplicationSchema = z.object({
   consentReview: checkbox("Please consent to panel review."),
   confirmAccurate: checkbox("Please confirm your information is accurate."),
   consentContact: checkbox("Consent to contact is required."),
+  ...attributionFields,
 });
 export type StartupApplicationInput = z.infer<typeof startupApplicationSchema>;

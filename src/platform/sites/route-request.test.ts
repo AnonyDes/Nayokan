@@ -73,7 +73,7 @@ describe("routeRequest", () => {
     expect(route("nayokan.vercel.app", "/startup/programme", prod)).toMatchObject({ action: "rewrite", site: "startup", pathname: "/startup/programme" });
     // Disambiguation: corporate-exclusive routes are not trapped by vti/startup overrides
     expect(route("nayokan.vercel.app", "/what-we-do", prod, "startup")).toMatchObject({ action: "rewrite", site: "corporate", pathname: "/corporate/what-we-do" });
-    expect(route("nayokan.vercel.app", "/about", prod, "vti")).toMatchObject({ action: "rewrite", site: "corporate", pathname: "/corporate/about" });
+    expect(route("nayokan.vercel.app", "/about", prod, "vti")).toMatchObject({ action: "rewrite", site: "vti", pathname: "/vti/about" });
   });
 
   test("non-production unknown hosts honour the site override (preview deployments)", () => {

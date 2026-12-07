@@ -14,14 +14,6 @@ export const metadata: Metadata = {
   alternates: canonical("/portfolio"),
 };
 
-// What a venture in the portfolio receives, stage by stage. Process, not claims.
-const SUPPORT = [
-  { num: "01", title: "Model", desc: "Business-model design and venture architecture with Nayokan mentors." },
-  { num: "02", title: "Validate", desc: "Pilot customers, technical feasibility and first-revenue evidence." },
-  { num: "03", title: "Commercialize", desc: "A structured go-to-market with distribution and adoption partners." },
-  { num: "04", title: "Scale", desc: "Referral into Nayokan Venture Capital or strategic partnerships." },
-];
-
 export default async function Portfolio() {
   const repo = await getContentRepository();
   // Ventures are listed only with their consent.
@@ -54,35 +46,24 @@ export default async function Portfolio() {
           {ventures.length > 0 ? (
             <PortfolioDirectory ventures={ventures} />
           ) : (
-            <>
-              <PublishingNote
-                title="Portfolio coming soon."
+            <PublishingNote
+                title="Ventures are listed here only with their written consent."
                 actions={
                   <>
                     <a href="/apply" className="btn btn-primary">
                       Apply as an innovator <span className="arrow">→</span>
                     </a>
-                    <a href="/commercialization" className="btn btn-ghost">
-                      The commercialization framework
+                    <a href="/programme#pathway" className="btn btn-ghost">
+                      The programme pathway
                     </a>
                   </>
                 }
               >
                 <p>
-                  The Startup Centre works with ventures from university research, independent
-                  innovators and VTI clusters, at every stage from model to scale.
+                  The Startup Centre works with ventures from higher institute research, independent
+                  innovators and VTI clusters, at every stage of the pathway.
                 </p>
               </PublishingNote>
-              <ol className="sc-support">
-                {SUPPORT.map((s) => (
-                  <li key={s.num}>
-                    <span>{s.num}</span>
-                    <h3>{s.title}</h3>
-                    <p>{s.desc}</p>
-                  </li>
-                ))}
-              </ol>
-            </>
           )}
         </div>
       </section>

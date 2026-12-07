@@ -17,7 +17,7 @@ export default function NotFound() {
         <div className="success-actions">
           <a href="/" className="btn btn-primary">Back to VTI <span className="arrow">→</span></a>
           <a href="/programmes" className="btn btn-ghost">Programmes</a>
-          <a href="/clusters" className="btn btn-ghost">Clusters</a>
+          <a href="/how-to-join" className="btn btn-ghost">How to join</a>
         </div>
       </div>
     </section>

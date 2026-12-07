@@ -12,7 +12,7 @@ import { getNamedIllustrative } from "@/ui/media/image-briefs";
 export const metadata: Metadata = {
   title: "Hospitality",
   description:
-    "Nayokan Hospitality — refined guesthouses and productive assets in Yaoundé. Hospitality treated as economic infrastructure.",
+    "Nayokan Hospitality: guesthouses, long-stay residences and meeting space in Yaoundé, and how to enquire about a stay.",
   alternates: canonical("/hospitality"),
 };
 
@@ -45,7 +45,7 @@ export default async function Hospitality() {
       <WorldHero
         crumbs={[
           { label: "Nayokan", href: "/" },
-          { label: "Four worlds", href: "/#worlds" },
+          { label: "Services", href: "/what-we-do" },
           { label: "Hospitality" },
         ]}
         title={
@@ -63,7 +63,7 @@ export default async function Hospitality() {
             <a href="#properties" className="btn btn-primary">
               See properties <span className="arrow">→</span>
             </a>
-            <a href="#booking" className="btn btn-ghost">
+            <a href="#enquire" className="btn btn-ghost">
               Enquire about a stay
             </a>
           </>
@@ -77,34 +77,10 @@ export default async function Hospitality() {
 
       <WorldLocator on={[3, 6]} />
 
-      <section className="hosp-intro">
-        <div className="wrap">
-          <div className="hosp-intro-inner">
-            <div>
-              <p style={{ maxWidth: "24ch", marginTop: 12, color: "var(--muted)", fontSize: "0.92rem" }}>
-                Hospitality inside Nayokan is not lifestyle. It is <em>productive infrastructure</em> —
-                long-term assets that generate consistent value.
-              </p>
-            </div>
-            <div>
-              <p className="hosp-intro-lead">
-                A well-run guesthouse anchors an ecosystem — <em>hosting visitors, investors,
-                researchers, families</em> — and returns value to Nayokan’s wider work.
-              </p>
-              <p className="hosp-intro-body">
-                Each property is designed to hold its own economically while contributing to
-                Cameroon’s productive-asset base. Operations are professionalised and the
-                hospitality experience is refined, cultural and calm.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="hosp-properties" id="properties">
         <div className="wrap">
           <SectionHeader
-            num="§ 02 — Properties"
+            num="§ 01 — Properties"
             title={
               <>
                 Places to stay,
@@ -154,7 +130,7 @@ export default async function Hospitality() {
         </div>
       </section>
 
-      <section className="hosp-booking" id="booking">
+      <section className="hosp-booking" id="enquire">
         <div className="wrap">
           <div className="hosp-booking-grid">
             <div>

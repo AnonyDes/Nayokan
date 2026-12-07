@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 };
 
 const NEXT_STEPS = [
-  { num: "01", title: "Confirmation email sent", desc: "You'll receive an email confirming your application with your reference number. Save this for future correspondence." },
-  { num: "02", title: "Monthly panel review", desc: "The Startup Centre selection panel reviews applications monthly against the commercialization pipeline." },
-  { num: "03", title: "First-round decision", desc: "You'll receive a written first-round decision within four weeks — cohort offer, hold with feedback, or a considered decline." },
+  { num: "01", title: "Keep your reference", desc: "Your application has been received. Note the reference number shown on this page and use it in any message to the Startup Centre." },
+  { num: "02", title: "Panel review", desc: "The Startup Centre selection panel reviews applications against the published criteria." },
+  { num: "03", title: "First-round decision", desc: "You'll receive a written first-round decision: a cohort offer, a hold with feedback, or a considered decline. Decision dates are published on the How to apply page once confirmed." },
 ];
 
 export default async function ApplySuccess({

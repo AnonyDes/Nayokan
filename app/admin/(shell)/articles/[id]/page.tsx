@@ -51,7 +51,7 @@ export default async function ArticleEditorPage({ params }: { params: Promise<{ 
               <svg viewBox="0 0 24 24"><path d="M11 6 5 12l6 6M5 12h14" /></svg>
               Back to articles
             </Link>
-            <a href={siteUrl(article.site, `/insights/${article.slug}`)} target="_blank" className="ax-btn ax-btn--ghost">
+            <a href={siteUrl(article.site, `/news/${article.slug}`)} target="_blank" className="ax-btn ax-btn--ghost">
               <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3" /></svg>
               Preview
             </a>
@@ -93,7 +93,7 @@ export default async function ArticleEditorPage({ params }: { params: Promise<{ 
 
             <div className="ed-slug">
               <span>
-                {article.site}.nayokan.org/insights/
+                {article.site}.nayokan.org/news/
               </span>
               <input name="slug" defaultValue={article.slug} aria-label="Slug" />
             </div>

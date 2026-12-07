@@ -9,20 +9,23 @@ const host = (sub: string) => `http://${sub ? `${sub}.` : ""}nayokan.localhost:$
 const ROUTES: { name: string; url: string }[] = [
   { name: "corp-home", url: `${host("")}/` },
   { name: "corp-what-we-do", url: `${host("")}/what-we-do` },
-  { name: "corp-impact", url: `${host("")}/impact` },
+  { name: "corp-about", url: `${host("")}/about` },
   { name: "corp-partners", url: `${host("")}/partners` },
-  { name: "corp-insights", url: `${host("")}/insights` },
+  { name: "corp-news", url: `${host("")}/news` },
   { name: "corp-contact", url: `${host("")}/contact` },
   { name: "corp-programmes", url: `${host("")}/programmes` },
-  { name: "corp-application", url: `${host("")}/application` },
+  { name: "corp-apply", url: `${host("")}/apply` },
   { name: "vc-home", url: `${host("")}/venture-capital` },
-  { name: "vc-partner", url: `${host("")}/venture-capital/partner` },
   { name: "hosp-home", url: `${host("")}/hospitality` },
-  { name: "hosp-properties", url: `${host("")}/hospitality/properties` },
+  { name: "products", url: `${host("")}/products` },
+  { name: "products-namacs", url: `${host("")}/products/namacs` },
+  { name: "products-agri", url: `${host("")}/products/agri-business` },
   { name: "corp-404", url: `${host("")}/no-such-route` },
   { name: "vti-home", url: `${host("vti")}/` },
   { name: "vti-programmes", url: `${host("vti")}/programmes` },
-  { name: "vti-clusters", url: `${host("vti")}/clusters` },
+  { name: "vti-how-to-join", url: `${host("vti")}/how-to-join` },
+  { name: "vti-about", url: `${host("vti")}/about` },
+  { name: "vti-contact", url: `${host("vti")}/contact` },
   { name: "vti-programme-detail", url: `${host("vti")}/programmes/agro-industrialization-export-systems-market-access` },
   { name: "vti-apply", url: `${host("vti")}/apply` },
   { name: "startup-home", url: `${host("startup")}/` },
@@ -36,6 +39,10 @@ const ROUTES: { name: string; url: string }[] = [
 
 for (const route of ROUTES) {
   test(`axe: ${route.name} has no serious/critical violations`, async ({ page }) => {
+    // Measure the settled page: with motion on, axe can sample text mid
+    // fade-in (hero entrances, the world transition) and report false
+    // contrast failures that change from run to run.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const res = await page.goto(route.url, { waitUntil: "domcontentloaded" });
     // The admin host redirects unauthenticated users; the corp-404 entry is a
     // real 404 page — both still need an axe pass.
