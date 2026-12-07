@@ -413,3 +413,6 @@ p { max-width: min(100%, 62ch); text-wrap: pretty; }
 @media (max-width: 640px) {
   .contact-details-row { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* Form field "(optional)" marker (FormField). Dark forms override the colour. */
+.ff-optional { text-transform: none; color: var(--muted); }

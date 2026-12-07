@@ -154,6 +154,8 @@
   padding: 32px;
   border: 1px solid var(--line-invert);
 }
+/* "(optional)" on the dark form: the light-on-dark grey, not --muted. */
+.apply-form .ff-optional { color: var(--muted-invert); }
 .apply-form .frow { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
 .apply-form label {
   font-family: var(--font-mono);

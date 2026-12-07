@@ -124,9 +124,12 @@ test.describe("corporate chrome + a11y", () => {
 
   test("sitemap page lists all three sites and links out to the XML sitemap separately", async ({ page }) => {
     await go(page, "/sitemap");
-    await expect(page.getByRole("heading", { name: "Nayokan", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Vocational Training Institute" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Startup Centre" })).toBeVisible();
+    // Scoped to main: the footer also has a "Nayokan" column heading.
+    const main = page.locator("main");
+    await expect(main.getByRole("heading", { name: "Nayokan", exact: true })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Products", exact: true })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Vocational Training Institute" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Startup Centre" })).toBeVisible();
     const xmlLink = page.locator("a", { hasText: "XML sitemap" });
     await expect(xmlLink).toHaveAttribute("href", /\/sitemap\.xml$/);
   });
@@ -136,7 +139,8 @@ test.describe("corporate chrome + a11y", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Contact details" })).toBeVisible();
     const routes = page.locator(".routes-grid .route-card");
-    await expect(routes).toHaveCount(6);
+    await expect(routes).toHaveCount(7);
+    await expect(page.locator(".route-card[href$='/products']")).toBeAttached();
     await expect(page.locator(".route-card[href$='/venture-capital#investors']")).toBeAttached();
     await expect(page.locator(".route-card[href$='/hospitality#enquire']")).toBeAttached();
     await expect(page.locator(".route-card[href$='/partners']")).toBeAttached();
@@ -192,10 +196,36 @@ test.describe("ecosystem gateway", () => {
     await go(page, "/");
     const top = page.locator("header .nav-links > .nav-link, header .nav-links > .nav-dropdown > .nav-dropdown-toggle");
     const labels = (await top.allInnerTexts()).map((t) => t.replace("▾", "").trim());
-    expect(labels).toEqual(["About", "Services", "Programmes", "News", "Contact"]);
+    expect(labels).toEqual(["About", "Services", "Products", "Programmes", "News", "Contact"]);
     await expect(page.locator("header .nav-cta")).toHaveText("Apply");
-    const services = (await page.locator("header .nav-dropdown-menu a").allInnerTexts()).map((t) => t.replace("↗", "").trim());
-    expect(services).toEqual(["All services", "Vocational Training", "Startup Centre", "Venture Capital", "Hospitality"]);
+    const menu = async (i: number) =>
+      (await page.locator("header .nav-dropdown").nth(i).locator(".nav-dropdown-menu a").allInnerTexts()).map((t) => t.replace("↗", "").trim());
+    expect(await menu(0)).toEqual(["All services", "Vocational Training", "Startup Centre", "Venture Capital", "Hospitality"]);
+    expect(await menu(1)).toEqual(["All products", "NAMACS brick centre", "Agri Business"]);
+  });
+
+  test("products: overview links both products, and each product page has its order form preset", async ({ page }) => {
+    await go(page, "/products");
+    await expect(page.locator(".prod-panel")).toHaveCount(2);
+    await expect(page.locator("a[href='/products/namacs']").first()).toBeAttached();
+    await expect(page.locator("a[href='/products/agri-business']").first()).toBeAttached();
+    for (const path of ["/products/namacs", "/products/agri-business"]) {
+      await go(page, path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("video").first()).toHaveAttribute("poster", /\/assets\/video\/products\//);
+      await expect(page.locator("section#order select[name='enquiryType']")).toHaveValue("Product order or enquiry");
+    }
+    await go(page, "/products/namacs");
+    await expect(page.locator(".prod-steps .prod-step")).toHaveCount(5);
+  });
+
+  test("product clips are served as video, not routed as pages", async ({ request }) => {
+    // Node can't resolve *.localhost — hit 127.0.0.1 with the real Host header.
+    const res = await request.get(`http://127.0.0.1:${process.env.PORT || 3000}/assets/video/products/namacs-laying.mp4`, {
+      headers: { host: `nayokan.localhost:${process.env.PORT || 3000}` },
+    });
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("video/mp4");
   });
 
   test("Services explains each service with who it is for, what you get and two links", async ({ page }) => {

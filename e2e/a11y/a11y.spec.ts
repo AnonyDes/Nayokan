@@ -17,6 +17,9 @@ const ROUTES: { name: string; url: string }[] = [
   { name: "corp-apply", url: `${host("")}/apply` },
   { name: "vc-home", url: `${host("")}/venture-capital` },
   { name: "hosp-home", url: `${host("")}/hospitality` },
+  { name: "products", url: `${host("")}/products` },
+  { name: "products-namacs", url: `${host("")}/products/namacs` },
+  { name: "products-agri", url: `${host("")}/products/agri-business` },
   { name: "corp-404", url: `${host("")}/no-such-route` },
   { name: "vti-home", url: `${host("vti")}/` },
   { name: "vti-programmes", url: `${host("vti")}/programmes` },
@@ -36,6 +39,10 @@ const ROUTES: { name: string; url: string }[] = [
 
 for (const route of ROUTES) {
   test(`axe: ${route.name} has no serious/critical violations`, async ({ page }) => {
+    // Measure the settled page: with motion on, axe can sample text mid
+    // fade-in (hero entrances, the world transition) and report false
+    // contrast failures that change from run to run.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const res = await page.goto(route.url, { waitUntil: "domcontentloaded" });
     // The admin host redirects unauthenticated users; the corp-404 entry is a
     // real 404 page — both still need an axe pass.
