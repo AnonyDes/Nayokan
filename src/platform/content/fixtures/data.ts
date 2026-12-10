@@ -1276,6 +1276,16 @@ export const people: Person[] = [
     provenance: confirmed(),
   },
   {
+    id: "ppl-board-fabrice-abunde",
+    name: "Dr. Fabrice Abunde",
+    initials: "FA",
+    position: "Board Member / Advisor",
+    division: "Governance",
+    bio: "Dr. Fabrice Abunde is a researcher, entrepreneur and business model innovation architect. He holds a PhD in Mathematical Optimization, has authored over 25 peer-reviewed publications and is a former Valedictorian of the University of Buea and recipient of Cameroon’s Presidential Award of Excellence. He is Founding Member and Managing Director of Oasis Company (Oasis-Travels) and of Abunde Foods, and Co-Founder and CEO of Gloway™. He created Wedge Labs™, a university-to-market framework that helps students and researchers turn academic knowledge into viable ventures, and serves in an applied innovation leadership role in the Startup Innovation Lab at Seven International University.",
+    photo: getPersonPhoto("fabrice-abunde", "Portrait of Dr. Fabrice Abunde."),
+    provenance: confirmed(),
+  },
+  {
     id: "ppl-founder",
     name: "Founder / President",
     initials: "FN",

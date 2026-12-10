@@ -88,5 +88,23 @@
         "bytes": 31640
       }
     ]
+  },
+  "fabrice-abunde": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "w": 320,
+        "bytes": 10636
+      },
+      {
+        "w": 640,
+        "bytes": 30328
+      },
+      {
+        "w": 960,
+        "bytes": 50920
+      }
+    ]
   }
 }
