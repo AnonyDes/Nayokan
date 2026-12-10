@@ -111,7 +111,7 @@ export default async function VtiAbout() {
                 <a href={`/programmes/${agro.slug}`}>
                   <span className="meta">Gloway</span>
                   <strong>{agro.name}</strong>
-                  <span>Being developed by Nayokan Association with Gloway, Nayokan’s principal partner for agrobusiness and agro-food.</span>
+                  <span>Being developed by Nayokan Association with Gloway, Nayokan’s principal partner for agrobusiness and agro-food. Nayokan is a Gloway Education Partner.</span>
                 </a>
               </li>
             </ul>

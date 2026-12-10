@@ -366,7 +366,7 @@ export const programmes: Programme[] = [
       },
       {
         type: "paragraph",
-        text: "It is being developed by Nayokan Association with Gloway, Nayokan's principal partner for agrobusiness and agro-food. It sits within the policy context of Cameroon's SND30, import substitution and agro-industrialization.",
+        text: "It is being developed by Nayokan Association with Gloway, Nayokan's principal partner for agrobusiness and agro-food. Nayokan is a Gloway Education Partner. It sits within the policy context of Cameroon's SND30, import substitution and agro-industrialization.",
       },
       { type: "heading", level: 2, text: "Why it matters" },
       {
@@ -1195,6 +1195,23 @@ const partner = (
 });
 
 export const partners: Partner[] = [
+  // Confirmed: Nayokan × Gloway Education Partner MoU signed (owner confirmed 10 Dec 2026).
+  // Logo taken from the signed MoU. Commercial terms and funding are not published.
+  {
+    id: "ptn-c-gloway",
+    name: "Gloway",
+    category: "corporate",
+    website: "https://gloway.trade",
+    relationship: "Gloway Education Partner",
+    logo: {
+      id: "ptn-c-gloway-logo",
+      src: "/assets/partners/gloway-logo.png",
+      alt: "Gloway",
+      width: 900,
+      height: 243,
+    },
+    provenance: confirmed(),
+  },
   // § 01 Higher Institutes & research
   partner("ptn-u-yaounde", "University of Yaoundé I", "university"),
   partner("ptn-u-douala", "University of Douala", "university"),

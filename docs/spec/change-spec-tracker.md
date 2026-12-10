@@ -58,7 +58,7 @@ Status key:
 | W-04 | Partial | French labels on the English Startup page translated. Bilingual content waits on D4. |
 | W-05 | Partial | Page, campaign (UTM) and "how did you hear" captured on every form. Stored as labelled lines in the message until the schema gains columns. |
 | W-06 | Partial | Autosave on this device for applications. Slow-network device testing still to run. |
-| W-07 | Blocked (input) | Need what NAMACS stands for and the approved Gloway wording. |
+| W-07 | Partial | Gloway wording approved (signed MoU, "Gloway Education Partner"). Still need what NAMACS stands for. |
 | W-08, W-09 | Blocked (D1) | Supabase stores every submission today; CRM forwarding waits on D1. |
 | W-10, W-50 | Ready / D2 | Consent JSON is stored now; wording version and date fields need a migration. |
 | W-11 | Blocked (D4) | Resend is in the stack; confirmation template waits on the language decision. |

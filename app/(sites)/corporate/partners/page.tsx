@@ -3,6 +3,7 @@ import { canonical } from "@/platform/seo/site-metadata";
 import { getContentRepository } from "@/platform/content";
 import { SubHero } from "@/ui/components/heroes";
 import { onlyConfirmed } from "@/platform/content/governance";
+import { GlowayPartnership } from "@/sites/corporate/components/gloway-partnership";
 
 export const metadata: Metadata = {
   title: "Partners",
@@ -87,6 +88,9 @@ export default async function Partners() {
   const repo = await getContentRepository();
   // Named partners appear only once a partnership is formally confirmed.
   const partners = onlyConfirmed(await repo.listPartners("corporate", "partners-wall"), "name");
+  const gloway = partners.find((p) => p.id === "ptn-c-gloway");
+  const programmes = await repo.listProgrammes({ site: "vti" });
+  const agro = programmes.find((p) => p.slug === "agro-industrialization-export-systems-market-access");
 
   return (
     <>
@@ -163,6 +167,8 @@ export default async function Partners() {
             </div>
           </div>
 
+          {gloway && <GlowayPartnership partner={gloway} programme={agro} />}
+
           {WALLS.map((w) => (
             <div key={w.num} className="spec-grid" style={{ alignItems: "start", padding: "32px 0", borderTop: "1px solid var(--line)" }}>
               <div className="spec-head">
@@ -177,8 +183,13 @@ export default async function Partners() {
                       .filter((p) => p.category === w.category)
                       .map((p) => (
                         <div className="pw-cell" key={p.id}>
-                          <span className="pw-tag">Partner</span>
-                          <span className="pw-name">{p.name}</span>
+                          <span className="pw-tag">{p.relationship ?? "Partner"}</span>
+                          {p.logo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={p.logo.src} alt={p.logo.alt} width={p.logo.width} height={p.logo.height} loading="lazy" style={{ maxWidth: 160, height: "auto", margin: "0 auto" }} />
+                          ) : (
+                            <span className="pw-name">{p.name}</span>
+                          )}
                         </div>
                       ))}
                   </div>

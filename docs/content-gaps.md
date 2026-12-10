@@ -11,7 +11,8 @@ Nothing below may be presented publicly as fact until confirmed. Until then the 
 - Professional vector redraw of the NA logo.
 
 ## Partners
-- Gloway, NAMACS, Scino360: consent, logos, relationship wording.
+- NAMACS, Scino360: consent, logos, relationship wording.
+- Gloway: MoU signed (owner confirmed 10 Dec 2026), so the name and "Gloway Education Partner" are published on `/partners` and the VTI About and programme pages. The Gloway logo (taken from the MoU, `public/assets/partners/gloway-logo.png`) is shown on owner instruction; clause 13 expects Gloway's written approval of logo use, so keep that approval on file. Still unpublished: the 5–10 million FCFA supply figure, funding and fee terms, and the FDA-preparation paragraph.
 - Names shown in designs (MINEFOP, MINPMEESA, i-DREAMS, SCINO 360, Univ. Yaoundé I, MINRESI, Conception X, Enovation, MINESUP) and the six universities on the Startup university page: confirm each relationship and consent.
 
 ## VTI
