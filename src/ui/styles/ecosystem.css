@@ -1086,3 +1086,52 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* ---------- Training promo (home pages) ---------- */
+.training-promo { padding: clamp(32px, 4vw, 56px) 0; }
+.training-promo-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(28px, 4vw, 48px);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-lg);
+  border-left: 4px solid var(--green);
+  transition: transform var(--dur) var(--easing);
+}
+.training-promo-card:hover { transform: translateY(-2px); }
+.training-promo-card:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.training-promo-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: var(--f-meta);
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--green-glow);
+}
+.training-promo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-glow); }
+.training-promo-main h2 {
+  margin-top: 14px;
+  font-family: var(--font-heading); font-weight: 700;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.05; letter-spacing: -0.03em;
+}
+.training-promo-main h2 em { color: var(--green-glow); }
+.training-promo-main p { margin-top: 12px; color: var(--muted-invert); line-height: 1.55; max-width: 52ch; }
+.training-promo-facts { display: grid; gap: 14px; }
+.training-promo-facts dt {
+  font-family: var(--font-mono); font-size: 0.64rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted-invert);
+}
+.training-promo-facts dd { margin-top: 4px; font-family: var(--font-heading); font-weight: 600; }
+.training-promo-cta {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  padding: 14px 22px; border-radius: var(--radius-chip);
+  background: var(--green); color: var(--ink); font-weight: 700;
+}
+.training-promo-card:hover .training-promo-cta { background: var(--green-glow); }
+@media (max-width: 1023px) {
+  .training-promo-card { grid-template-columns: 1fr; }
+  .training-promo-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .training-promo-cta { justify-self: start; }
+}
+@media (max-width: 599px) { .training-promo-facts { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .training-promo-card, .training-promo-card:hover { transition: none; transform: none; } }
