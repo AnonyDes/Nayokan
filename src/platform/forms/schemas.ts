@@ -121,3 +121,22 @@ export const startupApplicationSchema = z.object({
   ...attributionFields,
 });
 export type StartupApplicationInput = z.infer<typeof startupApplicationSchema>;
+
+// Short-training registration (Startup Centre /training/*). Stored in a Google Sheet.
+export const trainingRegistrationSchema = z.object({
+  fullName: z.string().trim().min(1, "Your full name is required."),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v.replace(/\D/g, "").length >= 9, "A phone or WhatsApp number is required."),
+  email: z.string().trim().email("Enter a valid email, or leave it blank.").or(z.literal("")).optional(),
+  town: z.string().trim().min(1, "Your town or city is required."),
+  organisation: z.string().trim().max(200).optional(),
+  profile: z.string().trim().min(1, "Choose the option closest to you."),
+  products: z.string().trim().max(1000).optional(),
+  consentContact: checkbox("Consent to contact is required."),
+  // Honeypot: hidden from people, so anything here is a bot.
+  website: z.string().optional(),
+  ...attributionFields,
+});
+export type TrainingRegistrationInput = z.infer<typeof trainingRegistrationSchema>;
