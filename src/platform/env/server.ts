@@ -11,6 +11,8 @@ const serverEnvSchema = z.object({
   PREVIEW_SECRET: optionalNonEmpty(),
   RESEND_API_KEY: optionalNonEmpty(),
   RESEND_FROM_EMAIL: optionalNonEmpty(),
+  TRAINING_SHEET_WEBHOOK_URL: optionalNonEmpty(),
+  TRAINING_SHEET_SECRET: optionalNonEmpty(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -25,6 +27,8 @@ export function getServerEnv(): ServerEnv {
     PREVIEW_SECRET: process.env.PREVIEW_SECRET,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+    TRAINING_SHEET_WEBHOOK_URL: process.env.TRAINING_SHEET_WEBHOOK_URL,
+    TRAINING_SHEET_SECRET: process.env.TRAINING_SHEET_SECRET,
   });
   if (!parsed.success) {
     throw new Error(`Invalid server environment:\n${parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")}`);

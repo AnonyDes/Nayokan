@@ -7,11 +7,14 @@ import {
   bookingSchema,
   enquirySchema,
   startupApplicationSchema,
+  trainingRegistrationSchema,
   vcEnquirySchema,
   vcPartnerSchema,
 } from "./schemas";
 import type { z } from "zod";
 import { appendLines, attributionLines, sourcePageParam, type Attribution } from "./attribution";
+import { getServerEnv } from "@/platform/env/server";
+import { QUALITY_CONTROL_TRAINING, registrationOpen } from "@/platform/content/trainings";
 
 // Form submission states matching the designed form states: default / focus /
 // filled / validation error / submitting / success / failure.
@@ -229,4 +232,53 @@ export async function submitStartupApplication(_prev: FormState, formData: FormD
     },
     p_ip: ip,
   });
+}
+
+// Training registrations go to a Google Sheet through an Apps Script web app
+// (scripts/google-sheets/training-registrations.gs), not to Supabase.
+export async function submitTrainingRegistration(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!registrationOpen(QUALITY_CONTROL_TRAINING)) {
+    return { status: "error", fieldErrors: {}, message: "Registration for this training has closed." };
+  }
+  const parsed = trainingRegistrationSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error) };
+  const d = parsed.data;
+  if (d.website) return { status: "success" };
+
+  const { TRAINING_SHEET_WEBHOOK_URL: url, TRAINING_SHEET_SECRET: secret } = getServerEnv();
+  const failed: FormState = {
+    status: "error",
+    fieldErrors: {},
+    message: "We could not record your registration. Please try again, or call us to register.",
+  };
+  if (!url || !secret) return failed;
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret,
+        training: QUALITY_CONTROL_TRAINING.theme,
+        submittedAt: new Date().toISOString(),
+        fullName: d.fullName,
+        phone: d.phone,
+        email: d.email ?? "",
+        town: d.town,
+        organisation: d.organisation ?? "",
+        profile: d.profile,
+        products: d.products ?? "",
+        heardAbout: d.heardAbout,
+        sourcePage: d.sourcePage,
+        campaign: d.campaign,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; reference?: string } | null;
+    if (!res.ok || !body?.ok) return failed;
+    return { status: "success", reference: body.reference };
+  } catch {
+    return failed;
+  }
 }

@@ -12,6 +12,7 @@ import { ContactStrip } from "@/ui/components/contact-details";
 import { ProgrammeCard, programmeSlot, programmeStatus, PROGRAMME_WORLD_LABEL } from "@/ui/components/programme-card";
 import { programmeHref } from "@/sites/corporate/programme-href";
 import { getNamedIllustrative } from "@/ui/media/image-briefs";
+import { TrainingPromo } from "@/ui/components/training-promo";
 
 export const metadata: Metadata = {
   title: "Nayokan — Training and business support in Cameroon",
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
     "Find practical training, support for your business idea, and ways to partner with Nayokan in Cameroon.",
   alternates: canonical("/"),
 };
+
+// Hourly, so the training promo drops off once registration closes.
+export const revalidate = 3600;
 
 const TOPICS = ["Skills", "Production", "Markets", "Innovation", "Funding", "Hospitality"];
 
@@ -87,6 +91,8 @@ export default async function Home() {
           {TOPICS.map((topic) => <span key={topic}>{topic}</span>)}
         </div>
       </section>
+
+      <TrainingPromo />
 
       {/* OUR SERVICES: four cards, one link each */}
       <section className="worlds-anchor" id="services">

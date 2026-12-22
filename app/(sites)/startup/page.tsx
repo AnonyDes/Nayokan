@@ -7,12 +7,16 @@ import { WorldHero, WorldLocator } from "@/ui/components/heroes";
 import { ContactStrip } from "@/ui/components/contact-details";
 import { PathwaySummary } from "@/sites/startup/components/pathway-summary";
 import { CohortDates } from "@/sites/startup/components/cohort-dates";
+import { TrainingPromo } from "@/ui/components/training-promo";
 
 export const metadata: Metadata = {
   title: "Startup Centre",
   description: STARTUP_CENTRE_COPY.whatItIs,
   alternates: canonical("/"),
 };
+
+// Hourly, so the training promo drops off once registration closes.
+export const revalidate = 3600;
 
 // The two ways into the Startup Centre (W-16). Both start with the same
 // application for now; the route is chosen inside the form in a later change.
@@ -493,6 +497,8 @@ export default async function StartupHome() {
       />
 
       <WorldLocator on={[2, 3, 4]} />
+
+      <TrainingPromo />
 
       {/* 1. Two ways in */}
       <section className="cohorts-section" id="routes" aria-labelledby="routes-h">
