@@ -1,6 +1,8 @@
 import { siteUrl } from "@/platform/sites/registry";
 import { QUALITY_CONTROL_TRAINING as T, registrationOpen } from "@/platform/content/trainings";
 
+const c = T.copy.en;
+
 // Home-page promo for the open Startup Centre training. Disappears once
 // registration closes; pages that show it revalidate hourly.
 export function TrainingPromo() {
@@ -19,14 +21,14 @@ export function TrainingPromo() {
               Production standardisation and <em>quality control.</em>
             </h2>
             <p>
-              {T.tagline} A {T.level.toLowerCase()}-level training for food crop processors, with the{" "}
-              {T.certification}.
+              {c.tagline} A {c.level.toLowerCase()}-level training for food crop processors, with the{" "}
+              {c.certification}.
             </p>
           </div>
           <dl className="training-promo-facts">
             <div>
               <dt>Dates</dt>
-              <dd>{T.dates}</dd>
+              <dd>{c.dates}</dd>
             </div>
             <div>
               <dt>Location</dt>
@@ -34,7 +36,7 @@ export function TrainingPromo() {
             </div>
             <div>
               <dt>Register by</dt>
-              <dd>{T.deadline}</dd>
+              <dd>{c.deadline}</dd>
             </div>
           </dl>
           <span className="training-promo-cta">

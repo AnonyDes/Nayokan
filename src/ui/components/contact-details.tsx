@@ -122,10 +122,12 @@ export function ContactStrip({
   settings,
   contactHref = "/contact",
   title = "Visit or contact us",
+  ctaLabel = "Contact details",
 }: {
   settings: SiteSettings;
   contactHref?: string;
   title?: string;
+  ctaLabel?: string;
 }) {
   const lines = confirmedContactLines(settings);
   const address = lines.find((l) => l.field === "address");
@@ -149,7 +151,7 @@ export function ContactStrip({
           </ul>
         )}
         <a href={contactHref} className="btn btn-primary">
-          Contact details <span className="arrow">→</span>
+          {ctaLabel} <span className="arrow">→</span>
         </a>
       </div>
     </section>

@@ -10,6 +10,7 @@ export function Field({
   hint,
   required,
   optional,
+  optionalLabel = "optional",
   children,
   className = "",
 }: {
@@ -19,6 +20,7 @@ export function Field({
   hint?: string;
   required?: boolean;
   optional?: boolean;
+  optionalLabel?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -26,7 +28,7 @@ export function Field({
     <div className={`ff${error ? " err" : ""} ${className}`.trim()}>
       <label htmlFor={htmlFor}>
         {label}
-        {optional && <span className="ff-optional"> (optional)</span>}
+        {optional && <span className="ff-optional"> ({optionalLabel})</span>}
         {required && <span className="req"> *</span>}
       </label>
       {children}

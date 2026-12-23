@@ -4,22 +4,24 @@ import { startTransition, useActionState, useEffect, useRef, type FormEvent } fr
 import type { FormState } from "@/platform/forms/actions";
 import { submitTrainingRegistration } from "@/platform/forms/actions";
 import { trackEvent } from "@/platform/analytics";
+import type { CommonText, Locale, TrainingFormText } from "@/platform/i18n";
 import { Field } from "@/ui/components/form-field";
-import { FormAttribution, HEARD_ABOUT_LABEL, HeardAboutSelect } from "@/ui/components/form-attribution";
+import { FormAttribution, HeardAboutSelect } from "@/ui/components/form-attribution";
 
 const IDLE: FormState = { status: "idle" };
 
-const PROFILES = [
-  "I already process food crops",
-  "I plan to start processing",
-  "Farmer or cooperative member",
-  "Student",
-  "Other",
-];
-
-export function TrainingRegistrationForm() {
+export function TrainingRegistrationForm({
+  locale,
+  t,
+  common,
+}: {
+  locale: Locale;
+  t: TrainingFormText;
+  common: CommonText;
+}) {
   const [state, action, pending] = useActionState(submitTrainingRegistration, IDLE);
   const tracked = useRef(false);
+  const profiles = Object.keys(t.profiles) as (keyof TrainingFormText["profiles"])[];
 
   useEffect(() => {
     if (state.status === "success" && !tracked.current) {
@@ -43,15 +45,16 @@ export function TrainingRegistrationForm() {
       <div className="form-shell">
         <div className="status-block" role="status">
           <div className="status-mark ok">✓</div>
-          <h2>Registration received.</h2>
-          <p>
-            Thank you. The Startup Centre team will contact you by phone to confirm your place.
-            Keep your reference for any correspondence.
-          </p>
-          {state.reference && <div className="status-ref">REF · {state.reference}</div>}
+          <h2>{t.successTitle}</h2>
+          <p>{t.successBody}</p>
+          {state.reference && (
+            <div className="status-ref">
+              {common.reference} · {state.reference}
+            </div>
+          )}
           <div className="status-actions">
             <a href="/" className="btn btn-primary">
-              Back to Startup Centre <span className="arrow">→</span>
+              {t.successBack} <span className="arrow">→</span>
             </a>
           </div>
         </div>
@@ -63,58 +66,62 @@ export function TrainingRegistrationForm() {
     <div className="form-shell">
       <form className="form-block" onSubmit={submit} noValidate>
         <FormAttribution />
-        <span className="meta">Registration form</span>
-        <h2 style={{ marginTop: 8 }}>Reserve your place.</h2>
-        <p className="helper">It takes about two minutes. Fields marked * are required.</p>
+        <input type="hidden" name="locale" value={locale} />
+        <span className="meta">{t.eyebrow}</span>
+        <h2 style={{ marginTop: 8 }}>{t.title}</h2>
+        <p className="helper">{t.helper}</p>
 
         <div className="form-grid">
-          <Field label="Full name" htmlFor="tr-name" required error={err("fullName")}>
+          <Field label={t.labels.fullName} htmlFor="tr-name" required error={err("fullName")}>
             <input id="tr-name" type="text" autoComplete="name" required {...bind("fullName")} />
           </Field>
-          <Field label="Phone / WhatsApp" htmlFor="tr-phone" required error={err("phone")}>
+          <Field label={t.labels.phone} htmlFor="tr-phone" required error={err("phone")}>
             <input id="tr-phone" type="tel" placeholder="+237 …" autoComplete="tel" required {...bind("phone")} />
           </Field>
-          <Field label="Email" htmlFor="tr-email" optional error={err("email")}>
+          <Field label={t.labels.email} htmlFor="tr-email" optional optionalLabel={common.optional} error={err("email")}>
             <input id="tr-email" type="email" autoComplete="email" {...bind("email")} />
           </Field>
-          <Field label="Town / city" htmlFor="tr-town" required error={err("town")}>
+          <Field label={t.labels.town} htmlFor="tr-town" required error={err("town")}>
             <input id="tr-town" type="text" autoComplete="address-level2" required {...bind("town")} />
           </Field>
-          <Field label="Business or organisation" htmlFor="tr-org" optional>
+          <Field label={t.labels.organisation} htmlFor="tr-org" optional optionalLabel={common.optional}>
             <input id="tr-org" type="text" autoComplete="organization" {...bind("organisation")} />
           </Field>
-          <Field label="Which best describes you?" htmlFor="tr-profile" required error={err("profile")}>
+          <Field label={t.labels.profile} htmlFor="tr-profile" required error={err("profile")}>
             <select id="tr-profile" required defaultValue="" {...bind("profile")}>
-              <option value="">Select…</option>
-              {PROFILES.map((p) => (
-                <option key={p}>{p}</option>
+              <option value="">{common.select}</option>
+              {profiles.map((p) => (
+                <option key={p} value={p}>
+                  {t.profiles[p]}
+                </option>
               ))}
             </select>
           </Field>
           <Field
-            label="What do you process, or plan to process?"
+            label={t.labels.products}
             htmlFor="tr-products"
             optional
+            optionalLabel={common.optional}
             className="full"
-            hint="For example: dried vegetables, spices, flours."
+            hint={t.productsHint}
           >
             <textarea id="tr-products" rows={3} {...bind("products")} />
           </Field>
-          <Field label={HEARD_ABOUT_LABEL} htmlFor="tr-heard" optional>
-            <HeardAboutSelect id="tr-heard" />
+          <Field label={common.heardAbout.label} htmlFor="tr-heard" optional optionalLabel={common.optional}>
+            <HeardAboutSelect id="tr-heard" text={common} />
           </Field>
         </div>
 
         <div className="sr-only" aria-hidden="true">
-          <label htmlFor="tr-website">Leave this field empty</label>
+          <label htmlFor="tr-website">{t.honeypot}</label>
           <input id="tr-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
         <div className="check-row">
           <input type="checkbox" id="tr-consent" name="consentContact" required />
           <label htmlFor="tr-consent">
-            I agree that Nayokan may contact me about this training.
-            <small>We use your details only to organise the training.</small>
+            {t.consent}
+            <small>{t.consentNote}</small>
           </label>
         </div>
         {err("consentContact") && (
@@ -129,9 +136,9 @@ export function TrainingRegistrationForm() {
         )}
 
         <div className="form-actions">
-          <span className="save-note">Your details go only to the Startup Centre team.</span>
+          <span className="save-note">{t.privacyNote}</span>
           <button type="submit" className="btn btn-primary" disabled={pending} aria-disabled={pending}>
-            {pending ? "Sending…" : "Register"} <span className="arrow">→</span>
+            {pending ? t.sending : t.submit} <span className="arrow">→</span>
           </button>
         </div>
       </form>

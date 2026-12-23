@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cleanCampaign, cleanHeardAbout, cleanSourcePage } from "./attribution";
+import { en } from "@/platform/i18n/en";
 
 // Public form schemas — shared by the stub actions now and the real
 // server actions when the forms workstream lands. Keep field names stable.
@@ -123,18 +124,22 @@ export const startupApplicationSchema = z.object({
 export type StartupApplicationInput = z.infer<typeof startupApplicationSchema>;
 
 // Short-training registration (Startup Centre /training/*). Stored in a Google Sheet.
+const trainingErrors = en.trainingForm.errors;
+export type TrainingProfile = keyof typeof en.trainingForm.profiles;
+export const TRAINING_PROFILES = Object.keys(en.trainingForm.profiles) as [TrainingProfile, ...TrainingProfile[]];
+
 export const trainingRegistrationSchema = z.object({
-  fullName: z.string().trim().min(1, "Your full name is required."),
+  fullName: z.string().trim().min(1, trainingErrors.fullName),
   phone: z
     .string()
     .trim()
-    .refine((v) => v.replace(/\D/g, "").length >= 9, "A phone or WhatsApp number is required."),
-  email: z.string().trim().email("Enter a valid email, or leave it blank.").or(z.literal("")).optional(),
-  town: z.string().trim().min(1, "Your town or city is required."),
+    .refine((v) => v.replace(/\D/g, "").length >= 9, trainingErrors.phone),
+  email: z.string().trim().email(trainingErrors.email).or(z.literal("")).optional(),
+  town: z.string().trim().min(1, trainingErrors.town),
   organisation: z.string().trim().max(200).optional(),
-  profile: z.string().trim().min(1, "Choose the option closest to you."),
+  profile: z.enum(TRAINING_PROFILES, trainingErrors.profile),
   products: z.string().trim().max(1000).optional(),
-  consentContact: checkbox("Consent to contact is required."),
+  consentContact: checkbox(trainingErrors.consentContact),
   // Honeypot: hidden from people, so anything here is a bot.
   website: z.string().optional(),
   ...attributionFields,
