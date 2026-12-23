@@ -9,6 +9,7 @@ import {
   readCampaign,
   type Campaign,
 } from "@/platform/forms/attribution";
+import { en, type CommonText } from "@/platform/i18n/en";
 
 // Source and campaign capture for public forms (W-05).
 //
@@ -75,22 +76,26 @@ export function HeardAboutSelect({
   id,
   value,
   onChange,
+  text = en.common,
 }: {
   id: string;
   value?: string;
   onChange?: (value: string) => void;
+  text?: CommonText;
 }) {
   const controlled = value !== undefined
     ? { value, onChange: (e: ChangeEvent<HTMLSelectElement>) => onChange?.(e.target.value) }
     : { defaultValue: "" };
   return (
     <select id={id} name="heardAbout" {...controlled}>
-      <option value="">Select…</option>
+      <option value="">{text.select}</option>
       {HEARD_ABOUT_OPTIONS.map((o) => (
-        <option key={o}>{o}</option>
+        <option key={o} value={o}>
+          {text.heardAbout.options[o]}
+        </option>
       ))}
     </select>
   );
 }
 
-export const HEARD_ABOUT_LABEL = "How did you hear about us?";
+export const HEARD_ABOUT_LABEL = en.common.heardAbout.label;

@@ -15,6 +15,8 @@ import type { z } from "zod";
 import { appendLines, attributionLines, sourcePageParam, type Attribution } from "./attribution";
 import { getServerEnv } from "@/platform/env/server";
 import { QUALITY_CONTROL_TRAINING, registrationOpen } from "@/platform/content/trainings";
+import { getDictionary, parseLocale } from "@/platform/i18n";
+import { en } from "@/platform/i18n/en";
 
 // Form submission states matching the designed form states: default / focus /
 // filled / validation error / submitting / success / failure.
@@ -237,20 +239,23 @@ export async function submitStartupApplication(_prev: FormState, formData: FormD
 // Training registrations go to a Google Sheet through an Apps Script web app
 // (scripts/google-sheets/training-registrations.gs), not to Supabase.
 export async function submitTrainingRegistration(_prev: FormState, formData: FormData): Promise<FormState> {
+  const t = getDictionary(parseLocale(formData.get("locale"))).trainingForm;
   if (!registrationOpen(QUALITY_CONTROL_TRAINING)) {
-    return { status: "error", fieldErrors: {}, message: "Registration for this training has closed." };
+    return { status: "error", fieldErrors: {}, message: t.closed };
   }
   const parsed = trainingRegistrationSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error) };
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error);
+    for (const key of Object.keys(errors)) {
+      errors[key] = t.errors[key as keyof typeof t.errors] ?? errors[key];
+    }
+    return { status: "error", fieldErrors: errors };
+  }
   const d = parsed.data;
   if (d.website) return { status: "success" };
 
   const { TRAINING_SHEET_WEBHOOK_URL: url, TRAINING_SHEET_SECRET: secret } = getServerEnv();
-  const failed: FormState = {
-    status: "error",
-    fieldErrors: {},
-    message: "We could not record your registration. Please try again, or call us to register.",
-  };
+  const failed: FormState = { status: "error", fieldErrors: {}, message: t.failed };
   if (!url || !secret) return failed;
 
   try {
@@ -259,14 +264,14 @@ export async function submitTrainingRegistration(_prev: FormState, formData: For
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         secret,
-        training: QUALITY_CONTROL_TRAINING.theme,
+        training: QUALITY_CONTROL_TRAINING.copy.en.theme,
         submittedAt: new Date().toISOString(),
         fullName: d.fullName,
         phone: d.phone,
         email: d.email ?? "",
         town: d.town,
         organisation: d.organisation ?? "",
-        profile: d.profile,
+        profile: en.trainingForm.profiles[d.profile],
         products: d.products ?? "",
         heardAbout: d.heardAbout,
         sourcePage: d.sourcePage,

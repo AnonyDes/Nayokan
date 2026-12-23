@@ -7,7 +7,7 @@ const valid = {
   phone: "+237 600 000 000",
   email: "",
   town: "Yaoundé",
-  profile: "Student",
+  profile: "student",
   consentContact: "on",
 };
 
@@ -22,6 +22,7 @@ describe("trainingRegistrationSchema", () => {
     ["email", { email: "not-an-email" }],
     ["town", { town: "" }],
     ["profile", { profile: "" }],
+    ["profile", { profile: "Student" }],
     ["consentContact", { consentContact: undefined }],
   ])("rejects a bad %s", (field, patch) => {
     const result = trainingRegistrationSchema.safeParse({ ...valid, ...patch });
